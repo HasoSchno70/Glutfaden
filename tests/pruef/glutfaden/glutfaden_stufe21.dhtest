@@ -125,6 +125,18 @@ PRINT "umweg: "; kern.bildUeberGtk("a.PNG"); " "; kern.bildUeberGtk("b.tiff"); "
 PRINT "ablage: "; kern.ablageArt("x.avif"); " "; kern.ablageArtMit("x.avif", kern.bildEndungen(["avif"])); " "; kern.ablageArtMit("x.svg", kern.bildEndungen(["svg"])); " "; kern.ablageArtMit("x.PXS", [])
 ' SVG: welche Datei eins ist, und in welcher Groesse sie gerastert wird
 PRINT "svg: "; kern.istSvg("a.SVG"); " "; kern.istSvg("b.svgz"); " "; kern.istSvg("c.png"); " "; kern.istSvg("ordner.svg/d"); " | raster "; JOIN$(kern.svgRaster(40, 20), "x"); " "; JOIN$(kern.svgRaster(10, 30), "x"); " "; JOIN$(kern.svgRaster(5000, 5000), "x")
+' Foto-Angaben (EXIF): das WebP traegt Datum, Hersteller und Modell
+FILE_WRITE_BYTES("foto.webp", BUFFER_FROM_BASE64("UklGRm4BAABXRUJQVlA4WAoAAAAYAAAAAgAAAQAAVlA4TLgAAAAvAkAAEM1VICICHogEAAAAAIAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAHggmwAAAAAA598DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgHkgggAAAAAA598DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4D2QAAAAAACA8w8AAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAyOCxETtrRVhJRpAAAABJSSoACAAAAAQADwECAAwAAAA+AAAAEAECAAgAAABKAAAAEgEDAAEAAAABAAAAaYcEAAEAAABSAAAAAAAAAERyYWNoZW53ZXJrAEZ1bmtlIDcAAwADkAIAFAAAAHwAAAACoAQAAQAAAMAPAAADoAQAAQAAANALAAAAAAAAMjAyMzoxMjoyNCAxODozMDowMAA="))
+DIM fm AS kern.Muster : fm = kern.neuesMuster("foto", 3, 2)
+kern.fotoAngabenSetzen(fm.metadaten, "foto.webp")
+PRINT "foto: "; kern.fotoZeile$(fm); " | "; JSON_GET_STRING_OR(fm.metadaten, "source_photo_date", "-"); " | "; JSON_GET_STRING_OR(fm.metadaten, "source_camera", "-")
+DIM ohne AS kern.Muster : ohne = kern.neuesMuster("ohne", 3, 2)
+kern.fotoAngabenSetzen(ohne.metadaten, "gibtsnicht.jpg")
+kern.fotoAngabenSetzen(ohne.metadaten, "alle.pxs")
+PRINT "ohne exif: '"; kern.fotoZeile$(ohne); "' "; JSON_HAS(ohne.metadaten, "source_photo_date"); " "; JSON_HAS(ohne.metadaten, "source_camera")
+JSON_SET_STRING(ohne.metadaten, "source_photo_date", "irgendwann")
+PRINT "unlesbares datum: "; kern.fotoZeile$(ohne)
+PRINT "kamera: "; kern.kameraName$("Canon", "Canon EOS 5D"); " / "; kern.kameraName$("Drachenwerk", "Funke 7"); " / "; kern.kameraName$("", "X"); " / '"; kern.kameraName$(" ", ""); "'"
 ' Zoom-Regler: Bereich aus den Zellgroessen
 DIM es AS kern.Einstellungen : es = NEW kern.Einstellungen()
 DIM von AS INTEGER, bis AS INTEGER
@@ -183,6 +195,10 @@ mit lader: png,jpg,jpeg,bmp,gif,tga,qoi,webp,tif,tiff,svg,svgz,avif,jxl
 umweg: FALSE FALSE TRUE TRUE
 ablage: 0 2 2 1
 svg: TRUE TRUE FALSE FALSE | raster 1200x600 400x1200 1200x1200
+foto: 24.12.2023 18:30 · Drachenwerk Funke 7 | 2023-12-24 18:30:00 | Drachenwerk Funke 7
+ohne exif: '' FALSE FALSE
+unlesbares datum: irgendwann
+kamera: Canon EOS 5D / Drachenwerk Funke 7 / X / ''
 zoom vorgabe: 5 .. 300 | 10/2/100: 20 .. 1000 | krumm: 1 .. 2
 rollen: 27 | zeilen 30 30
 @define-color gf_fenster #1b1c20; / @define-color gf_fenster #fbfbfd;

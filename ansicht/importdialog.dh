@@ -316,6 +316,7 @@ FUNCTION imRechnen() AS kern.Muster
         WEND
         ergebnis = im.ergebnis
         ergebnis.quellBild = REALPATH$(imPfad)
+        kern.fotoAngabenSetzen(ergebnis.metadaten, imPfad)
         gtk_progress_bar_set_fraction(imBalken, 1.0)
         gtk_progress_bar_set_text(imBalken, trf$("{0} × {1}, {2} Farben{3}", [STR$(ergebnis.breite), STR$(ergebnis.hoehe), STR$(ergebnis.farbanzahl()), IIF(LEN(ergebnis.rueckstiche) > 0, trf$(", {0} Rückstiche", [STR$(LEN(ergebnis.rueckstiche))]), "")]))
     CATCH f

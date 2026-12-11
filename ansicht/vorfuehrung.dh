@@ -380,6 +380,11 @@ FUNCTION vorfuehrenStufe4(daten AS INTEGER) AS BOOLEAN
             ok = imDialogBauen(webp, NIL)
             PRINT "webp: "; ok; " | bild "; imBildB; "x"; imBildH;
             IF ok THEN PRINT " | vorschau "; gdk_pixbuf_get_width(imPixbuf); "x"; gdk_pixbuf_get_height(imPixbuf) ELSE PRINT " | "; meldung
+            ' Das WebP traegt EXIF: Aufnahmedatum und Kamera gehen ins Muster
+            IF ok THEN
+                DIM mw AS kern.Muster : mw = imRechnen()
+                PRINT "foto: "; kern.fotoZeile$(mw); " | "; JSON_GET_STRING_OR(mw.metadaten, "source_photo_date", "-")
+            END IF
             imDialogWeg()
             ' Ein SVG (40x20) wird scharf gerastert, 1200 Punkte an der langen Seite
             DIM svg AS STRING : svg = PATHJOIN(TEMPDIR$(), "glutfaden_probe.svg")

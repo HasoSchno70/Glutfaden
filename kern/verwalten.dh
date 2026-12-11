@@ -824,6 +824,46 @@ FUNCTION svgRaster(b AS INTEGER, h AS INTEGER) AS ARRAY OF INTEGER
     RETURN vorschauGroesse(b, h, SVG_SEITE, SVG_SEITE)
 END FUNCTION
 
+' Aufnahmedatum und Kamera eines Fotos (EXIF) in die Metadaten des Musters:
+' source_photo_date ("2023-12-24 18:30:00") und source_camera. Fehlt die
+' Angabe (kein Foto, kein EXIF), bleibt der Schluessel weg.
+SUB fotoAngabenSetzen(md AS JSON_HANDLE, pfad AS STRING)
+    DIM datum AS STRING, hersteller AS STRING, modell AS STRING
+    TRY
+        datum = IMAGE_EXIF$(pfad, "date")
+        hersteller = IMAGE_EXIF$(pfad, "make")
+        modell = IMAGE_EXIF$(pfad, "model")
+    CATCH f
+        RETURN
+    END TRY
+    IF datum <> "" THEN JSON_SET_STRING(md, "source_photo_date", datum)
+    DIM kamera AS STRING : kamera = kameraName$(hersteller, modell)
+    IF kamera <> "" THEN JSON_SET_STRING(md, "source_camera", kamera)
+END SUB
+
+' "Canon" + "Canon EOS 5D" heisst "Canon EOS 5D", nicht doppelt.
+FUNCTION kameraName$(hersteller AS STRING, modell AS STRING) AS STRING
+    DIM h AS STRING : h = TRIM$(hersteller)
+    DIM m AS STRING : m = TRIM$(modell)
+    IF h = "" THEN RETURN m
+    IF m = "" THEN RETURN h
+    IF LEFT$(LOWER$(m), LEN(h)) = LOWER$(h) THEN RETURN m
+    RETURN h + " " + m
+END FUNCTION
+
+' Die Zeile fuer die Eigenschaften: "24.12.2023 18:30 · Drachenwerk Funke 7",
+' "" ohne Angaben.
+FUNCTION fotoZeile$(m AS Muster) AS STRING
+    DIM teile AS ARRAY OF STRING : teile = []
+    DIM d AS STRING : d = JSON_GET_STRING_OR(m.metadaten, "source_photo_date", "")
+    IF d <> "" THEN
+        IF ZEIT_LESBAR(d) THEN ARRAY_PUSH(teile, ZEIT_FORMAT$(ZEIT_PARSE(d), "%d.%m.%Y %H:%M")) ELSE ARRAY_PUSH(teile, d)
+    END IF
+    DIM k AS STRING : k = JSON_GET_STRING_OR(m.metadaten, "source_camera", "")
+    IF k <> "" THEN ARRAY_PUSH(teile, k)
+    RETURN JOIN$(teile, " · ")
+END FUNCTION
+
 FUNCTION bildEndungenZusatz() AS ARRAY OF STRING
     RETURN ["avif", "heic", "heif", "jxl"]
 END FUNCTION

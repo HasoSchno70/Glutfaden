@@ -142,7 +142,10 @@ haken: TRUE
 ' 12 Farben, Floyd-Steinberg, Confetti 2, Ausschnitt 10..90 %), Vorschau,
 ' uebernehmen, erneut aus dem Quellbild mit den Einstellungen von damals
 ' (muss dasselbe Muster geben), Voreinstellung "DP A4", sichern und laden.
-' Zuletzt ein Hochkant-Foto (EXIF) und ein WebP: Vorschau wie Import.
+' Zuletzt ein Hochkant-Foto (EXIF) und ein WebP: Vorschau wie Import, das
+' Aufnahmedatum und die Kamera des WebP im Muster; ein SVG scharf gerastert;
+' die Bildwahl beginnt im Bilderordner (auf einem Rechner ohne einen steht
+' dort "keiner da" -- dann faellt der Fall, mit Absicht sichtbar).
 ' Bildproben: der orange Ausschnittrahmen im Dialog, das dunkle Navy des
 ' Logos auf der Zeichenflaeche (das Demo-Muster hat davon fast nichts).
 IMPORT "helfer.dh"
@@ -173,6 +176,7 @@ vorlage: 60x60 farben 30 dither 1 median TRUE palette DMC Diamond Painting
 geladen: quelle glutfaden_256.png palette DMC max 12 ausschnitt 0.9 stiche TRUE gesichert TRUE
 hochkant: TRUE | bild 30x60 | vorschau 150x300
 webp: TRUE | bild 3x2 | vorschau 360x240
+foto: 24.12.2023 18:30 · Drachenwerk Funke 7 | 2023-12-24 18:30:00
 svg: TRUE | bild 1200x600 | vorschau 360x180
 startordner bilder: ja
 rahmen: TRUE
