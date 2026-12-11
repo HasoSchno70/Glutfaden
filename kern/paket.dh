@@ -163,7 +163,6 @@ FUNCTION paketExportieren(m AS Muster, zipPfad AS STRING, papier AS STRING, myst
         ARRAY_PUSH(namen, "LIESMICH.txt")
         DIM neben AS STRING : neben = zipPfad + ".tmp"
         ZIP_WRITE(neben, namen, inhalte)
-        IF FILEEXISTS(zipPfad) THEN DELETEFILE(zipPfad)
         RENAME(neben, zipPfad)
     CATCH f
         IF FILEEXISTS(zipPfad + ".tmp") THEN DELETEFILE(zipPfad + ".tmp")

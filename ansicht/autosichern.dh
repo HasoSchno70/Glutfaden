@@ -53,15 +53,11 @@ FUNCTION autosichernJetzt() AS BOOLEAN
     asLetzte = ZEIT_UNIX()
     IF NOT lwHat OR NOT istGeaendert() THEN RETURN FALSE
     DIM ziel AS STRING : ziel = asZiel$()
-    DIM neben AS STRING : neben = ziel + ".tmp"
     TRY
         IF NOT DIREXISTS(DIRNAME(ziel)) THEN MKDIR(DIRNAME(ziel))
-        kern.pxsSpeichern(lwMuster, neben)
-        IF FILEEXISTS(ziel) THEN DELETEFILE(ziel)
-        RENAME(neben, ziel)
+        kern.pxsSpeichern(lwMuster, ziel)       ' schreibt selbst ueber eine Nebendatei
     CATCH fehler
         statusMeldung(trf$("Automatisch sichern ging nicht: {0}", [fehler]))
-        IF FILEEXISTS(neben) THEN DELETEFILE(neben)
         RETURN FALSE
     END TRY
     statusMeldung(trf$("Automatisch gesichert: {0}", [BASENAME(ziel)]))

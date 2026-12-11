@@ -322,7 +322,8 @@ FUNCTION musterNachJson(m AS Muster) AS JSON_HANDLE
 END FUNCTION
 
 ' Speichern: erst in eine Nebendatei, dann umbenennen -- ein Abbruch mitten
-' im Schreiben laesst die alte Datei stehen.
+' im Schreiben laesst die alte Datei stehen. RENAME ersetzt das Ziel in
+' einem Schritt; vorher loeschen hiesse, dass es dazwischen keine gibt.
 SUB pxsSpeichern(m AS Muster, pfad AS STRING)
     DIM d AS JSON_HANDLE : d = JSON_NEW_OBJECT()
     JSON_SET_STRING(d, "format", PXS_FORMAT)
@@ -330,7 +331,11 @@ SUB pxsSpeichern(m AS Muster, pfad AS STRING)
     JSON_SET_STRING(d, "saved_at", ZEIT_FORMAT$(ZEIT_JETZT(), "%Y-%m-%dT%H:%M:%S"))
     JSON_SET_JSON(d, "pattern", musterNachJson(m))
     DIM tmp AS STRING : tmp = pfad + ".tmp"
-    WRITEALL(tmp, JSON_PRETTY(d))
-    IF FILEEXISTS(pfad) THEN DELETEFILE(pfad)
-    RENAME(tmp, pfad)
+    TRY
+        WRITEALL(tmp, JSON_PRETTY(d))
+        RENAME(tmp, pfad)
+    CATCH f
+        IF FILEEXISTS(tmp) THEN DELETEFILE(tmp)
+        THROW f
+    END TRY
 END SUB
