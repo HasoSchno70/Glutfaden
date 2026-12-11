@@ -633,8 +633,29 @@ END FUNCTION
 
 ' Ein Bild waehlen; "" bei Abbrechen.
 FUNCTION bildWaehlen() AS STRING
+    DIM d AS INTEGER : d = bildWahlDialog()
+    DIM pfad AS STRING
+    IF gtk_dialog_run(d) = GTK_ANTWORT_ANNEHMEN THEN
+        DIM z AS INTEGER : z = gtk_file_chooser_get_filename(d)
+        pfad = TEXT_AUS_ZEIGER$(z)
+        g_free(z)
+    END IF
+    gtk_widget_destroy(d)
+    RETURN pfad
+END FUNCTION
+
+' Der Dialog dazu, noch nicht gelaufen. Er beginnt im Bilderordner des
+' Benutzers (DIR_KNOWN$, auch wenn der umgeleitet ist, etwa nach OneDrive);
+' bwStartordner ist, was GTK angenommen hat ("" = keiner).
+DIM bwStartordner AS STRING
+FUNCTION bildWahlDialog() AS INTEGER
     DIM d AS INTEGER : d = gtk_file_chooser_dialog_new(tr$("Bild importieren"), fenster, GTK_DATEI_OEFFNEN, _
         tr$("Abbrechen"), GTK_ANTWORT_ABBRECHEN, tr$("Weiter"), GTK_ANTWORT_ANNEHMEN, 0)
+    bwStartordner = ""
+    DIM bilder AS STRING : bilder = DIR_KNOWN$("pictures")
+    IF bilder <> "" AND DIREXISTS(bilder) THEN
+        IF gtk_file_chooser_set_current_folder(d, bilder) THEN bwStartordner = bilder
+    END IF
     DIM filter AS INTEGER : filter = gtk_file_filter_new()
     DIM endungen AS ARRAY OF STRING : endungen = bildEndungen()
     DIM gross AS ARRAY OF STRING : gross = []
@@ -646,14 +667,7 @@ FUNCTION bildWaehlen() AS STRING
     NEXT
     gtk_file_filter_set_name(filter, trf$("Bilder ({0})", [JOIN$(gross, ", ")]))
     gtk_file_chooser_add_filter(d, filter)
-    DIM pfad AS STRING
-    IF gtk_dialog_run(d) = GTK_ANTWORT_ANNEHMEN THEN
-        DIM z AS INTEGER : z = gtk_file_chooser_get_filename(d)
-        pfad = TEXT_AUS_ZEIGER$(z)
-        g_free(z)
-    END IF
-    gtk_widget_destroy(d)
-    RETURN pfad
+    RETURN d
 END FUNCTION
 
 SUB bildImportieren()

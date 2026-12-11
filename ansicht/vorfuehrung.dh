@@ -382,6 +382,13 @@ FUNCTION vorfuehrenStufe4(daten AS INTEGER) AS BOOLEAN
             IF ok THEN PRINT " | vorschau "; gdk_pixbuf_get_width(imPixbuf); "x"; gdk_pixbuf_get_height(imPixbuf) ELSE PRINT " | "; meldung
             imDialogWeg()
             DELETEFILE(quer) : DELETEFILE(hoch) : DELETEFILE(webp)
+            ' Die Bildwahl beginnt im Bilderordner des Benutzers
+            ' (was GTK angenommen hat -- ablesen laesst es sich erst im
+            ' sichtbaren Dialog)
+            DIM wd AS INTEGER : wd = bildWahlDialog()
+            gtk_widget_destroy(wd)
+            DIM bilder AS STRING : bilder = DIR_KNOWN$("pictures")
+            PRINT "startordner bilder: "; IIF(bilder = "" OR NOT DIREXISTS(bilder), "keiner da", IIF(bwStartordner <> "" AND FILE_SAME(bwStartordner, bilder), "ja", "nein: '" + bwStartordner + "'"))
         CASE ELSE
             schliessenErlaubt = TRUE
             gtk_widget_destroy(fenster)
