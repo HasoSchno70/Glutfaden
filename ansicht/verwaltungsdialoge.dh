@@ -471,9 +471,13 @@ FUNCTION ehUebernehmen$(BYREF geaendert AS BOOLEAN) AS STRING
         DIM tg AS INTEGER : tg = VAL(teile[0])
         DIM mo AS INTEGER : mo = VAL(teile[1])
         DIM jr AS INTEGER : jr = VAL(teile[2])
-        IF mo < 1 OR mo > 12 OR tg < 1 THEN RETURN trf$("„{0}“ ist kein Datum.", [t])
-        DIM zp AS INTEGER : zp = ZEIT_AUS_TEILEN(jr, mo, tg)
-        IF ZEIT_TEIL(zp, "tag") <> tg THEN RETURN trf$("„{0}“ ist kein Datum.", [t])
+        ' ZEIT_AUS_TEILEN weist Monat 13 und den 31.02. selbst ab
+        DIM zp AS INTEGER
+        TRY
+            zp = ZEIT_AUS_TEILEN(jr, mo, tg)
+        CATCH falsch
+            RETURN trf$("„{0}“ ist kein Datum.", [t])
+        END TRY
         datum = ZEIT_FORMAT$(zp, "JJJJ-MM-TT")
     END IF
     geaendert = FALSE

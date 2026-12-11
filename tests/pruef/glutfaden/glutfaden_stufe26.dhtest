@@ -51,7 +51,11 @@ IF INSTR(dlAus, "GTK nicht gefunden") >= 0 OR INSTR(dlAus, "keinen Bildschirm") 
 ELSE
     PRINT "rueckgabe "; dlCode
     PRINT REPLACE$(dlAus, CHR$(13), "");
-    IF dlErr <> "" THEN PRINT "stderr: "; REPLACE$(dlErr, CHR$(13), "");
+    ' Der Absturz des Plugins steht auf stderr; den Wortlaut drumherum
+    ' bestimmt die Laufzeit, gefragt wird nur nach Ort und Grund
+    DIM fehler AS STRING : fehler = TRIM$(REPLACE$(dlErr, CHR$(13), ""))
+    IF INSTR(fehler, CHR$(10)) < 0 AND INSTR(fehler, "plugin.dh:15") >= 0 AND INSTR(fehler, "absichtlich") >= 0 THEN fehler = "plugin.dh:15 absichtlich"
+    IF fehler <> "" THEN PRINT "stderr: "; fehler
     PRINT "leisten "; FILEEXISTS("d_leisten.png")
     PRINT "datei unveraendert: "; READLINES("alle.pxs")[0] = READLINES("vorher.pxs")[0]
     PRINT "kopie gesichert: "; FILEEXISTS("kopie.pxs")
@@ -118,7 +122,7 @@ absturz: abgestürzt | leiste unten sichtbar FALSE | unten FALSE
   befehl ohne plugin: Das Plugin läuft nicht: probe
 neu: läuft | befehle 3 | leisten 1 | text bereit
 aus: aus | leitung TRUE | leiste sichtbar FALSE | Plugins neu geladen: 1
-stderr: Laufzeitfehler in plugin.dh:15: absichtlich
+stderr: plugin.dh:15 absichtlich
 leisten TRUE
 datei unveraendert: TRUE
 kopie gesichert: TRUE

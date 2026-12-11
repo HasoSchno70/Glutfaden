@@ -8896,7 +8896,8 @@ m.quellBild = "gibtsnicht.png"
 DIM e AS kern.PaketErgebnis : e = kern.paketExportieren(m, "dp.zip", "", FALSE, pal)
 PRINT JOIN$(ZIP_LIST("dp.zip"), ", ")
 PRINT JOIN$(e.fehlt, ", ")
-PRINT SPLIT$(MID$(ZIP_READ$("dp.zip", "garnliste.csv"), 1, 999), CHR$(13))[0]
+' ZIP_READ$ laesst die BOM weg (ob sie in der Datei steht, prueft "paket: was im zip liegt")
+PRINT SPLIT$(REPLACE$(ZIP_READ$("dp.zip", "garnliste.csv"), CHR$(&HFEFF), ""), CHR$(13))[0]
 m.quellBild = "bild.png"
 DIM b AS IMAGE : b = IMAGE_NEW(4, 3, &HFF0000)
 IMAGE_SAVE(b, "bild.png")
