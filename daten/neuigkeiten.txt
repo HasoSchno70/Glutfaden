@@ -3,6 +3,13 @@
 # darunter der Text; Leerzeilen trennen Absätze. Zeilen mit # sind Kommentar.
 # Die neueste Stufe steht oben.
 
+## 📷 Stufe 27: SVG, Fotos und Papierkorb
+Bilder im SVG-Format lassen sich importieren: Glutfaden rechnet sie scharf in 1200 Punkten an der langen Seite, statt ein kleines Bild hochzurechnen. WebP und TIFF liest Glutfaden jetzt selbst, und ein Hochkant-Foto steht in der Vorschau aufrecht, wie es auch importiert wird.
+
+Aus einem Foto übernimmt der Import das Aufnahmedatum und die Kamera; die Eigenschaften zeigen sie unter „Foto“. „Bild importieren“ beginnt im Bilderordner.
+
+Eine gelöschte Version (Muster → Versionen) landet im Papierkorb und lässt sich von dort zurückholen.
+
 ## 🧩 Stufe 26: Leisten und Plugins
 Übersicht, Muster, Info und Fortschritt sind Leisten: am Reiter gezogen wandern sie nach links, rechts, unten oder in ein eigenes Fenster, und Glutfaden merkt sich die Anordnung. „Leisten zurücksetzen“ im Logo-Menü stellt die alte her.
 
