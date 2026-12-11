@@ -806,16 +806,25 @@ CONST ABLAGE_KEINE = 0
 CONST ABLAGE_MUSTER = 1               ' .pxs und die fremden Formate
 CONST ABLAGE_BILD = 2                 ' geht in den Bild-Import
 
-' Bildformate: was die Laufzeit selbst liest (LOADIMAGE), und was dazu
-' kommen kann, wenn GTKs Bildlader es hat (PySticky: WebP, TIFF, AVIF; dazu
-' HEIC/HEIF und JPEG XL). Ob ein Lader da ist, haengt an der Installation --
-' die GTK aus Inkscape kann TIFF und AVIF, aber kein WebP.
+' Bildformate: was die Laufzeit selbst liest (LOADIMAGE, WebP und TIFF seit
+' Drachenhauch 2026.61), und was dazu kommen kann, wenn GTKs Bildlader es
+' hat (AVIF, HEIC/HEIF, JPEG XL). Ob ein Lader da ist, haengt an der
+' Installation -- die GTK aus Inkscape kann AVIF, aber kein HEIC.
 FUNCTION bildEndungenEigen() AS ARRAY OF STRING
-    RETURN ["png", "jpg", "jpeg", "bmp", "gif", "tga", "qoi"]
+    RETURN ["png", "jpg", "jpeg", "bmp", "gif", "tga", "qoi", "webp", "tif", "tiff"]
 END FUNCTION
 
 FUNCTION bildEndungenZusatz() AS ARRAY OF STRING
-    RETURN ["webp", "tif", "tiff", "avif", "heic", "heif", "jxl"]
+    RETURN ["avif", "heic", "heif", "jxl"]
+END FUNCTION
+
+' Die Groesse der Vorschau eines Bilds von b x h Punkten in einem Feld von
+' hoechstens fb x fh: so gross wie moeglich, Seitenverhaeltnis bleibt, auch
+' vergroessert (wie gdk_pixbuf_new_from_file_at_size). [breite, hoehe]
+FUNCTION vorschauGroesse(b AS INTEGER, h AS INTEGER, fb AS INTEGER, fh AS INTEGER) AS ARRAY OF INTEGER
+    IF b <= 0 OR h <= 0 THEN RETURN [1, 1]
+    IF h * fb > b * fh THEN RETURN [MAX(1, INT(0.5 + b * fh / h)), fh]
+    RETURN [fb, MAX(1, INT(0.5 + h * fb / b))]
 END FUNCTION
 
 ' Die eigenen und die zusaetzlichen, die der Bildlader kennt (system: seine

@@ -380,8 +380,7 @@ FUNCTION imDialogBauen(pfad AS STRING, vorher AS kern.Importeinstellung) AS BOOL
     imPfad = pfad
     TRY
         IF kern.bildUeberGtk(pfad) THEN
-            ' ueber GTKs Bildlader, als PNG in eine eigene Datei (LOADIMAGE
-            ' merkt sich Pfade -- dieselbe zweimal hiesse das alte Bild)
+            ' ueber GTKs Bildlader, als PNG in eine eigene Datei
             DIM zwischen AS STRING : zwischen = TEMPFILE$("glutfaden", ".png")
             DIM fu AS STRING : fu = bildUmweg$(pfad, zwischen)
             IF fu <> "" THEN THROW fu
@@ -396,10 +395,12 @@ FUNCTION imDialogBauen(pfad AS STRING, vorher AS kern.Importeinstellung) AS BOOL
     END TRY
     imBildB = IMAGE_WIDTH(imBild)
     imBildH = IMAGE_HEIGHT(imBild)
-    DIM fehler AS INTEGER
-    imPixbuf = gdk_pixbuf_new_from_file_at_size(pfad, IM_QUELLE_B, IM_QUELLE_H, fehler)
-    IF imPixbuf = 0 THEN
-        statusMeldung(trf$("Bild nicht lesbar: {0}", [gtkFehler$(fehler)]))
+    ' Die Vorschau zeigt das geladene Bild selbst: LOADIMAGE dreht ein Foto
+    ' nach seiner EXIF-Angabe, GTKs Lader nicht -- ein Hochkant-Foto lag in
+    ' der Vorschau quer, und der Ausschnitt traf das falsche Bild.
+    DIM fehler AS STRING : fehler = imVorschauBauen()
+    IF fehler <> "" THEN
+        statusMeldung(trf$("Bild nicht lesbar: {0}", [fehler]))
         RETURN FALSE
     END IF
     imAusschnitt = [0.0, 0.0, 1.0, 1.0]
@@ -604,7 +605,22 @@ FUNCTION bildEndungen() AS ARRAY OF STRING
     RETURN imEndungen
 END FUNCTION
 
-' Ein Bild, das die Laufzeit nicht liest (TIFF, AVIF ...): GTKs Bildlader
+' imPixbuf aus imBild, in die Groesse des Vorschaufelds. "" = gut, sonst
+' der Fehler.
+FUNCTION imVorschauBauen() AS STRING
+    DIM g AS ARRAY OF INTEGER : g = kern.vorschauGroesse(imBildB, imBildH, IM_QUELLE_B, IM_QUELLE_H)
+    DIM datei AS STRING : datei = TEMPFILE$("glutfaden", ".png")
+    DIM klein AS IMAGE : klein = IMAGE_SCALE(imBild, g[0], g[1])
+    IMAGE_SAVE(klein, datei)
+    IMAGE_FREE(klein)
+    DIM fehler AS INTEGER
+    imPixbuf = gdk_pixbuf_new_from_file(datei, fehler)
+    DELETEFILE(datei)
+    IF imPixbuf = 0 THEN RETURN gtkFehler$(fehler)
+    RETURN ""
+END FUNCTION
+
+' Ein Bild, das die Laufzeit nicht liest (AVIF, HEIC ...): GTKs Bildlader
 ' liest es und gibt es als PNG weiter. "" = gelesen nach ziel, sonst der Fehler.
 FUNCTION bildUmweg$(pfad AS STRING, ziel AS STRING) AS STRING
     DIM fehler AS INTEGER

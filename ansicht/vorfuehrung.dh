@@ -360,6 +360,28 @@ FUNCTION vorfuehrenStufe4(daten AS INTEGER) AS BOOLEAN
             ok = musterSichern(vfDatei)
             DIM g AS kern.Muster : g = kern.pxsLaden(vfDatei)
             PRINT "geladen: quelle "; BASENAME(g.quellBild); " palette "; g.quellPalette; " max "; JSON_GET_INT(g.metadaten, "max_colors"); " ausschnitt "; g.quellAusschnitt[2]; " stiche "; g.sticheGesamt() = lwMuster.sticheGesamt(); " gesichert "; NOT istGeaendert()
+        CASE 7
+            ' Ein Hochkant-Foto: 60x30 quer gespeichert, die EXIF-Angabe
+            ' orientation 6 sagt "aufrecht 30x60". Vorschau und Import muessen
+            ' dasselbe zeigen (die Vorschau kam von GTKs Lader, der nicht dreht).
+            DIM quer AS STRING : quer = PATHJOIN(TEMPDIR$(), "glutfaden_quer.jpg")
+            IMAGE_SAVE(IMAGE_NEW(60, 30, &HC03020), quer)
+            DIM roh AS BUFFER : roh = FILE_READ_BYTES(quer)
+            DIM exif AS BUFFER : exif = BUFFER_FROM_HEX("FFE10022457869660000" + "49492A0008000000" + "0100" + "120103000100000006000000" + "00000000")
+            DIM hoch AS STRING : hoch = PATHJOIN(TEMPDIR$(), "glutfaden_hoch.jpg")
+            FILE_WRITE_BYTES(hoch, BUFFER_CONCAT(BUFFER_CONCAT(BUFFER_SLICE(roh, 0, 2), exif), BUFFER_SLICE(roh, 2, BUFFER_LEN(roh))))
+            ok = imDialogBauen(hoch, NIL)
+            PRINT "hochkant: "; ok; " | bild "; imBildB; "x"; imBildH; " | vorschau "; gdk_pixbuf_get_width(imPixbuf); "x"; gdk_pixbuf_get_height(imPixbuf)
+            imDialogWeg()
+            ' WebP (3x2) liest die Laufzeit selbst -- auch, wo GTK keinen Lader
+            ' dafuer hat (das GTK aus Inkscape)
+            DIM webp AS STRING : webp = PATHJOIN(TEMPDIR$(), "glutfaden_probe.webp")
+            FILE_WRITE_BYTES(webp, BUFFER_FROM_BASE64("UklGRm4BAABXRUJQVlA4WAoAAAAYAAAAAgAAAQAAVlA4TLgAAAAvAkAAEM1VICICHogEAAAAAIAHAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAEAAHggmwAAAAAA598DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgHkgggAAAAAA598DAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4D2QAAAAAACA8w8AAAAAAAAAAAAAAAAAAAAQAAAAAAAAAAAAAAAAAAAAyOCxETtrRVhJRpAAAABJSSoACAAAAAQADwECAAwAAAA+AAAAEAECAAgAAABKAAAAEgEDAAEAAAABAAAAaYcEAAEAAABSAAAAAAAAAERyYWNoZW53ZXJrAEZ1bmtlIDcAAwADkAIAFAAAAHwAAAACoAQAAQAAAMAPAAADoAQAAQAAANALAAAAAAAAMjAyMzoxMjoyNCAxODozMDowMAA="))
+            ok = imDialogBauen(webp, NIL)
+            PRINT "webp: "; ok; " | bild "; imBildB; "x"; imBildH;
+            IF ok THEN PRINT " | vorschau "; gdk_pixbuf_get_width(imPixbuf); "x"; gdk_pixbuf_get_height(imPixbuf) ELSE PRINT " | "; meldung
+            imDialogWeg()
+            DELETEFILE(quer) : DELETEFILE(hoch) : DELETEFILE(webp)
         CASE ELSE
             schliessenErlaubt = TRUE
             gtk_widget_destroy(fenster)
@@ -2477,7 +2499,7 @@ FUNCTION vorfuehrenStufe21(daten AS INTEGER) AS BOOLEAN
             ' Bildformate: was GTKs Lader liest, kommt dazu
             DIM e AS ARRAY OF STRING : e = bildEndungen()
             PRINT "bildformate: eigene "; LEN(kern.bildEndungenEigen()); " | tiff (Standardlader) "; ARRAY_INDEXOF(e, "tiff") >= 0; " | svg nie "; ARRAY_INDEXOF(e, "svg") < 0
-            ' Ein TIFF, das GTK selbst schreibt, geht ueber den Umweg Punkt fuer Punkt durch
+            ' Ein TIFF, das GTK selbst schreibt, liest die Laufzeit Punkt fuer Punkt gleich
             DIM fe AS INTEGER
             DIM pb AS INTEGER : pb = gdk_pixbuf_new_from_file(PATHJOIN(CWD$(), LOGO), fe)
             ok = gdk_pixbuf_savev(pb, v19Ort$("logo.tiff"), "tiff", 0, 0, fe)
@@ -2499,7 +2521,7 @@ FUNCTION vorfuehrenStufe21(daten AS INTEGER) AS BOOLEAN
             PRINT " | "; imBildB; "x"; imBildH; " deckkraft gleich "; gleich; " | deckende punkte gleich "; deckend
             imDialogWeg()
             WRITEALL(v19Ort$("falsch.tiff"), "kein Bild")
-            PRINT "kein bild: "; imDialogBauen(v19Ort$("falsch.tiff"), NIL); " | "; LEFT$(meldung, 20)
+            PRINT "kein bild: "; imDialogBauen(v19Ort$("falsch.tiff"), NIL); " | "; LEFT$(meldung, 18)
             imDialogWeg()
         CASE ELSE
             schliessenErlaubt = TRUE
