@@ -123,6 +123,8 @@ PRINT "ohne lader: "; JOIN$(kern.bildEndungen([]), ",")
 PRINT "mit lader: "; JOIN$(kern.bildEndungen(["png", "tiff", "tif", "avif", "svg", "ico", "jxl"]), ",")
 PRINT "umweg: "; kern.bildUeberGtk("a.PNG"); " "; kern.bildUeberGtk("b.tiff"); " "; kern.bildUeberGtk("c.avif"); " "; kern.bildUeberGtk("ohne")
 PRINT "ablage: "; kern.ablageArt("x.avif"); " "; kern.ablageArtMit("x.avif", kern.bildEndungen(["avif"])); " "; kern.ablageArtMit("x.svg", kern.bildEndungen(["svg"])); " "; kern.ablageArtMit("x.PXS", [])
+' SVG: welche Datei eins ist, und in welcher Groesse sie gerastert wird
+PRINT "svg: "; kern.istSvg("a.SVG"); " "; kern.istSvg("b.svgz"); " "; kern.istSvg("c.png"); " "; kern.istSvg("ordner.svg/d"); " | raster "; JOIN$(kern.svgRaster(40, 20), "x"); " "; JOIN$(kern.svgRaster(10, 30), "x"); " "; JOIN$(kern.svgRaster(5000, 5000), "x")
 ' Zoom-Regler: Bereich aus den Zellgroessen
 DIM es AS kern.Einstellungen : es = NEW kern.Einstellungen()
 DIM von AS INTEGER, bis AS INTEGER
@@ -175,11 +177,12 @@ notiz.txt: Unbekanntes Format: .txt
 Probe | 4 × 3 Stiche (0,6 × 0,5 cm) | 3 | 7 | PCStitch (PAT)
 Probe XSD | 4 × 3 Stiche (0,6 × 0,4 cm) | 3 | 9 | Pattern Maker (XSD)
 warnungen: 6
-eigene: png,jpg,jpeg,bmp,gif,tga,qoi,webp,tif,tiff
-ohne lader: png,jpg,jpeg,bmp,gif,tga,qoi,webp,tif,tiff
-mit lader: png,jpg,jpeg,bmp,gif,tga,qoi,webp,tif,tiff,avif,jxl
+eigene: png,jpg,jpeg,bmp,gif,tga,qoi,webp,tif,tiff,svg,svgz
+ohne lader: png,jpg,jpeg,bmp,gif,tga,qoi,webp,tif,tiff,svg,svgz
+mit lader: png,jpg,jpeg,bmp,gif,tga,qoi,webp,tif,tiff,svg,svgz,avif,jxl
 umweg: FALSE FALSE TRUE TRUE
-ablage: 0 2 0 1
+ablage: 0 2 2 1
+svg: TRUE TRUE FALSE FALSE | raster 1200x600 400x1200 1200x1200
 zoom vorgabe: 5 .. 300 | 10/2/100: 20 .. 1000 | krumm: 1 .. 2
 rollen: 27 | zeilen 30 30
 @define-color gf_fenster #1b1c20; / @define-color gf_fenster #fbfbfd;
@@ -294,7 +297,7 @@ dialog: probe.pat | Probe | 4 × 3 Stiche (0,6 × 0,5 cm) | 3 | 7 | PCStitch (PA
   meldungen: ⚠️ Warnung: Neues Symbol für Foo 9999 (das Zeichen aus PCStitchs Symbolschrift ist nicht darstellbar) / ⚠️ Warnung: Neues Symbol für DMC 520
 kaputt: - | - | - | - | - | importieren FALSE | ❌ FEHLER: Import-Fehler: PAT: keine PCStitch-Datei (die Kennung 'PCStitch' fehlt)
 importiert: Probe 4x3 | datei '' | Aus PCStitch eingelesen -- Sichern legt eine .pxs an. Neues 
-bildformate: eigene 10 | tiff (Standardlader) TRUE | svg nie TRUE
+bildformate: eigene 12 | tiff (Standardlader) TRUE | svg TRUE
 tiff geschrieben: TRUE | gelesen TRUE | 256x256 deckkraft gleich TRUE | deckende punkte gleich TRUE
 kein bild: FALSE | Bild nicht lesbar:
 hell: statusleiste hell

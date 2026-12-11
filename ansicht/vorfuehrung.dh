@@ -381,7 +381,14 @@ FUNCTION vorfuehrenStufe4(daten AS INTEGER) AS BOOLEAN
             PRINT "webp: "; ok; " | bild "; imBildB; "x"; imBildH;
             IF ok THEN PRINT " | vorschau "; gdk_pixbuf_get_width(imPixbuf); "x"; gdk_pixbuf_get_height(imPixbuf) ELSE PRINT " | "; meldung
             imDialogWeg()
-            DELETEFILE(quer) : DELETEFILE(hoch) : DELETEFILE(webp)
+            ' Ein SVG (40x20) wird scharf gerastert, 1200 Punkte an der langen Seite
+            DIM svg AS STRING : svg = PATHJOIN(TEMPDIR$(), "glutfaden_probe.svg")
+            WRITEALL(svg, "<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'><rect width='40' height='20' fill='#c03020'/><circle cx='30' cy='10' r='6' fill='#203060'/></svg>")
+            ok = imDialogBauen(svg, NIL)
+            PRINT "svg: "; ok; " | bild "; imBildB; "x"; imBildH;
+            IF ok THEN PRINT " | vorschau "; gdk_pixbuf_get_width(imPixbuf); "x"; gdk_pixbuf_get_height(imPixbuf) ELSE PRINT " | "; meldung
+            imDialogWeg()
+            DELETEFILE(quer) : DELETEFILE(hoch) : DELETEFILE(webp) : DELETEFILE(svg)
             ' Die Bildwahl beginnt im Bilderordner des Benutzers
             ' (was GTK angenommen hat -- ablesen laesst es sich erst im
             ' sichtbaren Dialog)
@@ -2511,7 +2518,7 @@ FUNCTION vorfuehrenStufe21(daten AS INTEGER) AS BOOLEAN
             PRINT "importiert: "; lwMuster.name; " "; lwMuster.breite; "x"; lwMuster.hoehe; " | datei '"; musterPfad; "' | "; LEFT$(meldung, 60)
             ' Bildformate: was GTKs Lader liest, kommt dazu
             DIM e AS ARRAY OF STRING : e = bildEndungen()
-            PRINT "bildformate: eigene "; LEN(kern.bildEndungenEigen()); " | tiff (Standardlader) "; ARRAY_INDEXOF(e, "tiff") >= 0; " | svg nie "; ARRAY_INDEXOF(e, "svg") < 0
+            PRINT "bildformate: eigene "; LEN(kern.bildEndungenEigen()); " | tiff (Standardlader) "; ARRAY_INDEXOF(e, "tiff") >= 0; " | svg "; ARRAY_INDEXOF(e, "svg") >= 0
             ' Ein TIFF, das GTK selbst schreibt, liest die Laufzeit Punkt fuer Punkt gleich
             DIM fe AS INTEGER
             DIM pb AS INTEGER : pb = gdk_pixbuf_new_from_file(PATHJOIN(CWD$(), LOGO), fe)

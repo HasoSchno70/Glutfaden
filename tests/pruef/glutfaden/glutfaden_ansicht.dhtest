@@ -173,6 +173,7 @@ vorlage: 60x60 farben 30 dither 1 median TRUE palette DMC Diamond Painting
 geladen: quelle glutfaden_256.png palette DMC max 12 ausschnitt 0.9 stiche TRUE gesichert TRUE
 hochkant: TRUE | bild 30x60 | vorschau 150x300
 webp: TRUE | bild 3x2 | vorschau 360x240
+svg: TRUE | bild 1200x600 | vorschau 360x180
 startordner bilder: ja
 rahmen: TRUE
 navy: TRUE

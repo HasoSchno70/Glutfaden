@@ -279,7 +279,7 @@ NEXT
 PRINT "krumm: "; kern.spiegelWirksam(9, 8, 8); " "; kern.spiegelWirksam(-3, 8, 8)
 ' Abgelegte Dateien
 DIM d AS STRING
-FOR EACH d IN ["a.pxs", "B.PXS", "x.oxs", "x.xsd", "x.pat", "foto.JPEG", "f.jpg", "f.png", "f.bmp", "f.gif", "f.tga", "f.qoi", "f.webp", "f.tif", "notiz.txt", "ohne", "ordner.pxs/innen", "punkt.", ".pxs"]
+FOR EACH d IN ["a.pxs", "B.PXS", "x.oxs", "x.xsd", "x.pat", "foto.JPEG", "f.jpg", "f.png", "f.bmp", "f.gif", "f.tga", "f.qoi", "f.webp", "f.tif", "f.svg", "notiz.txt", "ohne", "ordner.pxs/innen", "punkt.", ".pxs"]
     PRINT d; " "; kern.ablageArt(d); " | ";
 NEXT
 PRINT
@@ -324,7 +324,7 @@ spiegel 2: 14x8 2x↕ | 8x8 2x↕
 spiegel 3: 14x8 4x | 8x8 4x
 spiegel 4: 14x8 4x | 8x8 8x
 krumm: 4 0
-a.pxs 1 | B.PXS 1 | x.oxs 1 | x.xsd 1 | x.pat 1 | foto.JPEG 2 | f.jpg 2 | f.png 2 | f.bmp 2 | f.gif 2 | f.tga 2 | f.qoi 2 | f.webp 2 | f.tif 2 | notiz.txt 0 | ohne 0 | ordner.pxs/innen 0 | punkt. 0 | .pxs 1 | 
+a.pxs 1 | B.PXS 1 | x.oxs 1 | x.xsd 1 | x.pat 1 | foto.JPEG 2 | f.jpg 2 | f.png 2 | f.bmp 2 | f.gif 2 | f.tga 2 | f.qoi 2 | f.webp 2 | f.tif 2 | f.svg 2 | notiz.txt 0 | ohne 0 | ordner.pxs/innen 0 | punkt. 0 | .pxs 1 | 
 uri: 'file:///C:/a.pxs'
 uri: 'file:///tmp/b%20c.png'
 leer: 0 0

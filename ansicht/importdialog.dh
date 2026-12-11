@@ -385,6 +385,11 @@ FUNCTION imDialogBauen(pfad AS STRING, vorher AS kern.Importeinstellung) AS BOOL
             IF fu <> "" THEN THROW fu
             imBild = LOADIMAGE(zwischen)
             DELETEFILE(zwischen)
+        ELSEIF kern.istSvg(pfad) THEN
+            ' erst die eigene Groesse des SVG, dann scharf in der Rastergroesse
+            DIM eigen AS IMAGE : eigen = LOADIMAGE(pfad)
+            DIM r AS ARRAY OF INTEGER : r = kern.svgRaster(IMAGE_WIDTH(eigen), IMAGE_HEIGHT(eigen))
+            imBild = IMAGE_LOAD_SVG(pfad, r[0], r[1])
         ELSE
             imBild = LOADIMAGE(pfad)
         END IF
@@ -661,7 +666,7 @@ FUNCTION bildWahlDialog() AS INTEGER
     DIM gross AS ARRAY OF STRING : gross = []
     DIM m AS STRING
     FOR EACH m IN endungen
-        IF m <> "jpeg" AND m <> "tif" AND m <> "heif" THEN ARRAY_PUSH(gross, UPPER$(m))
+        IF m <> "jpeg" AND m <> "tif" AND m <> "heif" AND m <> "svgz" THEN ARRAY_PUSH(gross, UPPER$(m))
         gtk_file_filter_add_pattern(filter, "*." + m)
         gtk_file_filter_add_pattern(filter, "*." + UPPER$(m))
     NEXT

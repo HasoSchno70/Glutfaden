@@ -801,12 +801,27 @@ CONST ABLAGE_KEINE = 0
 CONST ABLAGE_MUSTER = 1               ' .pxs und die fremden Formate
 CONST ABLAGE_BILD = 2                 ' geht in den Bild-Import
 
-' Bildformate: was die Laufzeit selbst liest (LOADIMAGE, WebP und TIFF seit
-' Drachenhauch 2026.61), und was dazu kommen kann, wenn GTKs Bildlader es
-' hat (AVIF, HEIC/HEIF, JPEG XL). Ob ein Lader da ist, haengt an der
+' Bildformate: was die Laufzeit selbst liest (LOADIMAGE, WebP, TIFF und SVG
+' seit Drachenhauch 2026.61), und was dazu kommen kann, wenn GTKs Bildlader
+' es hat (AVIF, HEIC/HEIF, JPEG XL). Ob ein Lader da ist, haengt an der
 ' Installation -- die GTK aus Inkscape kann AVIF, aber kein HEIC.
 FUNCTION bildEndungenEigen() AS ARRAY OF STRING
-    RETURN ["png", "jpg", "jpeg", "bmp", "gif", "tga", "qoi", "webp", "tif", "tiff"]
+    RETURN ["png", "jpg", "jpeg", "bmp", "gif", "tga", "qoi", "webp", "tif", "tiff", "svg", "svgz"]
+END FUNCTION
+
+' Ein SVG hat keine Punkte: es wird so gerastert, dass die laengere Seite
+' SVG_SEITE Punkte hat -- genug fuer jede Mustergroesse, und die Kanten
+' bleiben scharf, wo ein kleines Bild hochgerechnet verschwimmen wuerde.
+CONST SVG_SEITE = 1200
+
+FUNCTION istSvg(pfad AS STRING) AS BOOLEAN
+    RETURN endung$(pfad) = "svg" OR endung$(pfad) = "svgz"
+END FUNCTION
+
+' Die Rastergroesse eines SVG mit der eigenen Groesse b x h:
+' [breite, hoehe], die laengere Seite SVG_SEITE, das Verhaeltnis bleibt.
+FUNCTION svgRaster(b AS INTEGER, h AS INTEGER) AS ARRAY OF INTEGER
+    RETURN vorschauGroesse(b, h, SVG_SEITE, SVG_SEITE)
 END FUNCTION
 
 FUNCTION bildEndungenZusatz() AS ARRAY OF STRING
