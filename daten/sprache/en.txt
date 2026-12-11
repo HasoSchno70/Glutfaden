@@ -908,7 +908,10 @@ Aktuelles Muster durch diese Version ersetzen?{0}{1}Nicht gesicherte Änderungen
 Version geladen: {0}	Version loaded: {0}
 Nicht geladen: {0}	Not loaded: {0}
 Version löschen	Delete Version
-Diese Version dauerhaft löschen?{0}{1}{2}	Delete this version permanently?{0}{1}{2}
+Diese Version in den Papierkorb legen?{0}{1}{2}	Move this version to the recycle bin?{0}{1}{2}
+Hier gibt es keinen Papierkorb. Diese Version dauerhaft löschen?{0}{1}{2}	There is no recycle bin here. Delete this version permanently?{0}{1}{2}
+Version im Papierkorb: {0}	Version moved to the recycle bin: {0}
+Foto:	Photo:
 Vergleich fehlgeschlagen	Comparison Failed
 Die Version konnte nicht geladen werden:{0}{1}	The version could not be loaded:{0}{1}
 <b>Vergleich:</b> <span foreground='#33cc88'>+{0} hinzugefügt</span> · <span foreground='#dd4444'>-{1} entfernt</span> · <span foreground='#ddbbaa'>~{2} geändert</span> · {3} unverändert	<b>Comparison:</b> <span foreground='#33cc88'>+{0} added</span> · <span foreground='#dd4444'>-{1} removed</span> · <span foreground='#ddbbaa'>~{2} changed</span> · {3} unchanged
@@ -1136,7 +1139,7 @@ Glutfaden beenden?	Quit Glutfaden?
 Über Glutfaden …	About Glutfaden …
 Neu in Glutfaden …	New in Glutfaden …
 Tastenkürzel ({0}) …	Keyboard shortcuts ({0}) …
-Stufe 26	Stage 26
+Stufe 27	Stage 27
 Kreuzstich-Muster ansehen und bearbeiten -- eine Portierung von PySticky nach Drachenhauch und GTK 3.	View and edit cross-stitch patterns -- a port of PySticky to Drachenhauch and GTK 3.
 PySticky (das Original)	PySticky (the original)
 Erst ein Muster öffnen oder anlegen.	Open or create a pattern first.

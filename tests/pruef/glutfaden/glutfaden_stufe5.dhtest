@@ -921,6 +921,24 @@ warnung Unbekannter Ornament-Typ: stern
 --- erwartet
 gleich (21 Zeilen)
 
+=== oxs mit metadaten falschen typs
+' Eine von Hand bearbeitete .pxs mit Autor und Copyright als Zahl: der Export
+' nimmt fuer sie "" (JSON_GET_STRING_OR), statt mit "kein String" abzubrechen.
+IMPORT "helfer.dh"
+DIM m AS kern.Muster : m = kern.pxsLaden(ARG$(0) + "/daten/muster/demo_kreuzstich.pxs")
+JSON_SET_INT(m.metadaten, "author", 5)
+JSON_SET_BOOL(m.metadaten, "copyright", TRUE)
+DIM t AS STRING : t = kern.oxsText$(m)
+PRINT "author: "; INSTR(t, "<author value=" + CHR$(34) + CHR$(34)) >= 0
+PRINT "copyright: "; INSTR(t, "<copyright value=" + CHR$(34) + CHR$(34)) >= 0
+--- argumente
+{sammlung}/../../..
+--- datei helfer.dh
+IMPORT "{sammlung}/../../../kern/kern.dh" AS kern
+--- erwartet
+author: TRUE
+copyright: TRUE
+
 === oxs rundweg ueber glutfaden
 IMPORT "helfer.dh"
 DIM pal AS ARRAY OF kern.Palette : pal = kern.palettenLaden(ARG$(0) + "/daten/paletten")
@@ -8896,7 +8914,8 @@ m.quellBild = "gibtsnicht.png"
 DIM e AS kern.PaketErgebnis : e = kern.paketExportieren(m, "dp.zip", "", FALSE, pal)
 PRINT JOIN$(ZIP_LIST("dp.zip"), ", ")
 PRINT JOIN$(e.fehlt, ", ")
-PRINT SPLIT$(MID$(ZIP_READ$("dp.zip", "garnliste.csv"), 1, 999), CHR$(13))[0]
+' ZIP_READ$ laesst die BOM weg (ob sie in der Datei steht, prueft "paket: was im zip liegt")
+PRINT SPLIT$(REPLACE$(ZIP_READ$("dp.zip", "garnliste.csv"), CHR$(&HFEFF), ""), CHR$(13))[0]
 m.quellBild = "bild.png"
 DIM b AS IMAGE : b = IMAGE_NEW(4, 3, &HFF0000)
 IMAGE_SAVE(b, "bild.png")

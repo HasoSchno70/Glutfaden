@@ -52,7 +52,7 @@ SUB bxSonderstich(bild AS IMAGE, ueber AS IMAGE, px AS FLOAT, py AS FLOAT, z AS 
         bxDreieck(bild, x1, y0, x1, y1, mx, my, schattiert(farbe, 110))
         bxDreieck(bild, x1, y1, x0, y1, mx, my, schattiert(farbe, 70))
         bxDreieck(bild, x0, y1, x0, y0, mx, my, schattiert(farbe, 95))
-        IF z >= 14 THEN IMAGE_FRAME(ueber, x0, y0, x1 - 1, y1 - 1, 1, &H000000, 120)
+        IF z >= 14 THEN IMAGE_FRAME(ueber, x0, y0, x1 - 1, y1 - 1, 1, &H000000, 120 / 255)
     ELSEIF t = KNOTEN THEN
         DIM r AS FLOAT : r = MAX(1.0, z * 0.18)
         IMAGE_FILL_ELLIPSE(bild, px + z / 2 - 0.5, py + z / 2 - 0.5, r, r, farbe)
@@ -60,7 +60,7 @@ SUB bxSonderstich(bild AS IMAGE, ueber AS IMAGE, px AS FLOAT, py AS FLOAT, z AS 
         DIM rp AS FLOAT : rp = MAX(1.5, z * 0.38)
         IMAGE_FILL_ELLIPSE(bild, px + z / 2 - 0.5, py + z / 2 - 0.5, rp, rp, farbe)
         DIM hr AS FLOAT : hr = MAX(1.0, rp / 3.0)
-        IMAGE_FILL_ELLIPSE(ueber, px + z / 2 - rp / 2.5 - 0.5, py + z / 2 - rp / 2.5 - 0.5, hr, hr, schattiert(farbe, 150), 217)
+        IMAGE_FILL_ELLIPSE(ueber, px + z / 2 - rp / 2.5 - 0.5, py + z / 2 - rp / 2.5 - 0.5, hr, hr, schattiert(farbe, 150), 217 / 255)
     ELSEIF istTeilstich(t) THEN
         DIM p AS ARRAY OF FLOAT : p = teilstichPunkte(t)
         DIM xs AS ARRAY OF FLOAT : xs = []
@@ -97,13 +97,14 @@ FUNCTION musterBild(m AS Muster, zelle AS INTEGER, raster AS BOOLEAN, symbole AS
             END IF
         NEXT
     NEXT
-    ' Rueckstiche: Schatten (schwarz, Deckkraft 80) und darueber die Linie
+    ' Rueckstiche: Schatten (schwarz, Deckkraft 80 von 255 wie bei PySticky;
+    ' dhrt nimmt die Deckkraft als 0..1) und darueber die Linie
     IF NOT dp AND LEN(m.rueckstiche) > 0 THEN
         DIM halb AS FLOAT : halb = z / 2.0
         DIM sb AS FLOAT : sb = MAX(1.5, z / 8.0)
         DIM r AS Rueckstich
         FOR EACH r IN m.rueckstiche
-            IMAGE_POLYLINE(ueber, [r.x1 * halb - 0.5, r.x2 * halb - 0.5], [r.y1 * halb - 0.5, r.y2 * halb - 0.5], sb + 1, &H000000, 80)
+            IMAGE_POLYLINE(ueber, [r.x1 * halb - 0.5, r.x2 * halb - 0.5], [r.y1 * halb - 0.5, r.y2 * halb - 0.5], sb + 1, &H000000, 80 / 255)
         NEXT
         FOR EACH r IN m.rueckstiche
             DIM rf AS INTEGER : rf = &H000000

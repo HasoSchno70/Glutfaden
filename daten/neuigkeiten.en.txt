@@ -3,6 +3,13 @@
 # below, blank lines separate paragraphs, lines starting with # are comments.
 # The newest stage is at the top.
 
+## 📷 Stage 27: SVG, photos and the recycle bin
+Images in SVG format can be imported: Glutfaden renders them sharply at 1200 pixels on the long side instead of scaling up a small image. Glutfaden now reads WebP and TIFF itself, and a portrait photo stands upright in the preview, just as it is imported.
+
+From a photo the import takes the date it was taken and the camera; the properties show them under "Photo". "Import image" starts in the pictures folder.
+
+A deleted version (Pattern → Versions) goes to the recycle bin and can be restored from there.
+
 ## 🧩 Stage 26: Panels and plugins
 Overview, Pattern, Info and Progress are panels: dragged by their tab they move to the left, right, bottom or into a window of their own, and Glutfaden remembers the arrangement. "Reset panels" in the logo menu brings back the old one.
 

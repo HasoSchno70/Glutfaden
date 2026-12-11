@@ -104,9 +104,7 @@ END FUNCTION
 
 ' Herstellername aus dem Dateinamen: "Mill_Hill_Beads_Farben" -> "Mill Hill Beads".
 FUNCTION herstellerAusDatei$(pfad AS STRING) AS STRING
-    DIM n AS STRING : n = BASENAME(pfad)
-    DIM p AS INTEGER : p = INSTRREV(n, ".")
-    IF p >= 0 THEN n = LEFT$(n, p)
+    DIM n AS STRING : n = dateiStamm$(pfad)
     n = REPLACE$(n, "_Farben", "")
     n = REPLACE$(n, "_Stickgarn", "")
     n = REPLACE$(n, "_Stick", "")

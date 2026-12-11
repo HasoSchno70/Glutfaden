@@ -216,7 +216,7 @@ FUNCTION paletteImportVon(pfad AS STRING, fragen AS BOOLEAN) AS INTEGER
         text = JOIN$(zeilen, CHR$(10))
         n = kern.paletteImportieren(lwMuster, wzVerlauf, text, slSymbole)
         DIM j AS JSON_HANDLE : j = JSON_PARSE(text)
-        name = kern.paletteText$(j, "name", tr$("Unbekannt"))
+        name = JSON_GET_STRING_OR(j, "name", tr$("Unbekannt"))
     CATCH f
         statusMeldung(f)
         IF fragen THEN pdWarnung(fenster, tr$("Palette importieren"), f)

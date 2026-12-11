@@ -18,9 +18,11 @@ Entwicklungsgeschichte aller Stufen steht in Drachenhauch unter
 
 ## Voraussetzungen
 
-- **Drachenhauch 2026.45 oder neuer**: das Paket von der
+- **Drachenhauch 2026.62 oder neuer**: das Paket von der
   [Release-Seite](https://github.com/HasoSchno70/Drachenhauch/releases/latest)
-  bringt `dhrt` mit.
+  bringt `dhrt` mit. Ältere Fassungen zeichnen den Bildexport anders
+  (Deckkraft), lesen WebP, TIFF und SVG nicht selbst und kennen keinen
+  Papierkorb.
 - **GTK 3**: unter Linux fast immer vorhanden (`libgtk-3-0`), unter macOS über
   Homebrew (`brew install gtk+3`), unter Windows aus MSYS2 im PATH oder aus
   einem Programm, das es mitbringt (Inkscape, GIMP). Die Bibliotheksnamen in

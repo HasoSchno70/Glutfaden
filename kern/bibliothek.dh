@@ -186,9 +186,7 @@ END SUB
 ' Kategorien aus Datei- und Ordnername (Teilwoerter, alle passenden; sonst
 ' "Sonstiges"). Wie im Original findet "ei" auch "Meise" und "Weihnachten".
 FUNCTION autoKategorien(pfad AS STRING) AS ARRAY OF STRING
-    DIM n AS STRING : n = BASENAME(pfad)
-    DIM p AS INTEGER : p = INSTRREV(n, ".")
-    IF p > 0 THEN n = LEFT$(n, p)
+    DIM n AS STRING : n = dateiStamm$(pfad)
     DIM such AS STRING : such = LOWER$(n + " " + BASENAME(DIRNAME(pfad)))
     DIM kats AS ARRAY OF STRING : kats = ["Blumen", "Tiere", "Landschaften", "Weihnachten", "Ostern", "Bordüren", "Alphabete"]
     DIM woerter AS ARRAY OF STRING : woerter = ["blum,flower,rose,tulpe,lilie,gänseblümchen", "tier,animal,katze,hund,vogel,bird,cat,dog,pferd", _
@@ -216,11 +214,7 @@ END FUNCTION
 FUNCTION eintragAusMuster(pfad AS STRING, m AS Muster) AS Bibliothekseintrag
     DIM e AS Bibliothekseintrag : e = neuerBibliothekseintrag(pfad)
     DIM n AS STRING : n = m.name
-    IF n = "" THEN
-        n = BASENAME(pfad)
-        DIM p AS INTEGER : p = INSTRREV(n, ".")
-        IF p > 0 THEN n = LEFT$(n, p)
-    END IF
+    IF n = "" THEN n = dateiStamm$(pfad)
     e.name = n
     e.breite = m.breite
     e.hoehe = m.hoehe

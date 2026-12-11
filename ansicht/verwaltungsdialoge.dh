@@ -421,6 +421,9 @@ FUNCTION ehBauen() AS INTEGER
     gtk_box_pack_start(info, dlZeile(tr$("Größe:"), ehWert(trf$("{0} × {1} Stiche", [STR$(m.breite), STR$(m.hoehe)]))), FALSE, FALSE, 0)
     gtk_box_pack_start(info, dlZeile(tr$("Farben:"), ehWert(trf$("{0} Farben", [STR$(m.farbanzahl())]))), FALSE, FALSE, 0)
     gtk_box_pack_start(info, dlZeile(tr$("Stoff:"), ehWert(kern.stoffBezeichnung$(m))), FALSE, FALSE, 0)
+    ' aus einem Foto importiert: wann und womit es aufgenommen wurde (EXIF)
+    DIM foto AS STRING : foto = kern.fotoZeile$(m)
+    IF foto <> "" THEN gtk_box_pack_start(info, dlZeile(tr$("Foto:"), ehWert(foto)), FALSE, FALSE, 0)
     gtk_box_pack_start(innen, info, FALSE, FALSE, 0)
     ehAutor = gtk_entry_new()
     gtk_entry_set_placeholder_text(ehAutor, tr$("z.B. Anna Schmidt"))
@@ -471,9 +474,13 @@ FUNCTION ehUebernehmen$(BYREF geaendert AS BOOLEAN) AS STRING
         DIM tg AS INTEGER : tg = VAL(teile[0])
         DIM mo AS INTEGER : mo = VAL(teile[1])
         DIM jr AS INTEGER : jr = VAL(teile[2])
-        IF mo < 1 OR mo > 12 OR tg < 1 THEN RETURN trf$("„{0}“ ist kein Datum.", [t])
-        DIM zp AS INTEGER : zp = ZEIT_AUS_TEILEN(jr, mo, tg)
-        IF ZEIT_TEIL(zp, "tag") <> tg THEN RETURN trf$("„{0}“ ist kein Datum.", [t])
+        ' ZEIT_AUS_TEILEN weist Monat 13 und den 31.02. selbst ab
+        DIM zp AS INTEGER
+        TRY
+            zp = ZEIT_AUS_TEILEN(jr, mo, tg)
+        CATCH falsch
+            RETURN trf$("„{0}“ ist kein Datum.", [t])
+        END TRY
         datum = ZEIT_FORMAT$(zp, "JJJJ-MM-TT")
     END IF
     geaendert = FALSE
@@ -705,12 +712,23 @@ FUNCTION vsAntwort(a AS INTEGER, fragen AS BOOLEAN) AS BOOLEAN
             END TRY
             RETURN FALSE
         CASE VS_LOESCHEN
+            ' In den Papierkorb, von dort holt man sie zurueck. Ein Laufwerk
+            ' ohne Papierkorb (Stick, Netz): endgueltig, nach eigener Frage.
             IF fragen THEN
-                IF NOT pdFrage(vsDialog, tr$("Version löschen"), trf$("Diese Version dauerhaft löschen?{0}{1}{2}", [CHR$(10), CHR$(10), BASENAME(d)])) THEN RETURN TRUE
+                IF NOT pdFrage(vsDialog, tr$("Version löschen"), trf$("Diese Version in den Papierkorb legen?{0}{1}{2}", [CHR$(10), CHR$(10), BASENAME(d)])) THEN RETURN TRUE
             END IF
             TRY
-                DELETEFILE(d)
+                FILE_TRASH(d)
+                statusMeldung(trf$("Version im Papierkorb: {0}", [BASENAME(d)]))
             CATCH e
+                DIM endgueltig AS BOOLEAN : endgueltig = TRUE
+                IF fragen THEN endgueltig = pdFrage(vsDialog, tr$("Version löschen"), trf$("Hier gibt es keinen Papierkorb. Diese Version dauerhaft löschen?{0}{1}{2}", [CHR$(10), CHR$(10), BASENAME(d)]))
+                IF endgueltig THEN
+                    TRY
+                        DELETEFILE(d)
+                    CATCH e2
+                    END TRY
+                END IF
             END TRY
             vsFuellen()
             RETURN TRUE

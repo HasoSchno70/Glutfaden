@@ -465,6 +465,7 @@ gewaehlt: TRUE | heute TRUE | Größe: 30 × 24    ·    Stiche: 700    ·    Fa
 vergleich offen: TRUE
 vergleich: neu 1 weg 1 anders 0 | 30 x 24
 loeschen bleibt offen: TRUE | 2 -> 1 | eintraege 1
+  im papierkorb: TRUE | Version im Papierkorb
 wiederherstellen schliesst: TRUE
   pfad leer TRUE | ungesichert TRUE | kennung bleibt TRUE | Version geladen
 stickzeit laeuft: TRUE

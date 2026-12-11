@@ -6,22 +6,11 @@
 CONST PXS_FORMAT = "pysticky"
 CONST PXS_VERSION = "1.5"
 
+' Eine ganze Zahl, auch als Kommazahl gespeichert (JSON_GET_INT_OR naehme
+' bei 2.5 die Vorgabe). Texte und Wahrheitswerte: JSON_GET_STRING_OR und
+' JSON_GET_BOOL_OR -- fehlt der Pfad oder passt der Typ nicht, die Vorgabe.
 PRIVATE FUNCTION ganzOder(j AS JSON_HANDLE, pfad AS STRING, vorgabe AS INTEGER) AS INTEGER
-    IF NOT JSON_HAS(j, pfad) THEN RETURN vorgabe
-    IF JSON_TYPE(j, pfad) <> "number" THEN RETURN vorgabe
-    RETURN INT(JSON_GET_FLOAT(j, pfad))
-END FUNCTION
-
-PRIVATE FUNCTION textOder$(j AS JSON_HANDLE, pfad AS STRING, vorgabe AS STRING) AS STRING
-    IF NOT JSON_HAS(j, pfad) THEN RETURN vorgabe
-    IF JSON_TYPE(j, pfad) <> "string" THEN RETURN vorgabe
-    RETURN JSON_GET_STRING(j, pfad)
-END FUNCTION
-
-PRIVATE FUNCTION wahrOder(j AS JSON_HANDLE, pfad AS STRING, vorgabe AS BOOLEAN) AS BOOLEAN
-    IF NOT JSON_HAS(j, pfad) THEN RETURN vorgabe
-    IF JSON_TYPE(j, pfad) <> "boolean" THEN RETURN vorgabe
-    RETURN JSON_GET_BOOL(j, pfad)
+    RETURN INT(JSON_GET_FLOAT_OR(j, pfad, vorgabe))
 END FUNCTION
 
 ' Eine Zahl, auch als Kommazahl gespeichert (Python schreibt ints, aber eine
@@ -41,8 +30,8 @@ FUNCTION pxsLaden(pfad AS STRING) AS Muster
         THROW trf$("Fehlerhafte Datei-Syntax: {0}", [e])
     END TRY
     IF JSON_TYPE(j, "") <> "object" THEN THROW trf$("Ungültiges Dateiformat: JSON-Objekt erwartet, gefunden {0}", [JSON_TYPE(j, "")])
-    IF textOder$(j, "format", "unbekannt") <> PXS_FORMAT THEN
-        THROW trf$("Ungültiges Dateiformat: erwartet 'pysticky', gefunden '{0}'", [textOder$(j, "format", "unbekannt")])
+    IF JSON_GET_STRING_OR(j, "format", "unbekannt") <> PXS_FORMAT THEN
+        THROW trf$("Ungültiges Dateiformat: erwartet 'pysticky', gefunden '{0}'", [JSON_GET_STRING_OR(j, "format", "unbekannt")])
     END IF
     IF NOT JSON_HAS(j, "pattern") THEN THROW tr$("Datei enthält keine Muster-Daten")
     IF JSON_TYPE(j, "pattern") <> "object" THEN THROW trf$("Ungültige Musterdaten: Objekt erwartet, gefunden {0}", [JSON_TYPE(j, "pattern")])
@@ -67,22 +56,22 @@ FUNCTION musterAusJson(p AS JSON_HANDLE) AS Muster
     IF JSON_TYPE(p, "layers") <> "array" THEN THROW tr$("Mindestens ein Layer erforderlich")
     IF JSON_LEN(p, "layers") = 0 THEN THROW tr$("Mindestens ein Layer erforderlich")
 
-    DIM m AS Muster : m = neuesMuster(textOder$(p, "name", ""), b, h)
+    DIM m AS Muster : m = neuesMuster(JSON_GET_STRING_OR(p, "name", ""), b, h)
     ' Stoff: eine kaputte Angabe (<= 0) faellt auf die Vorgabe zurueck
     IF JSON_HAS(p, "fabric_count") AND JSON_TYPE(p, "fabric_count") = "number" THEN
         DIM s AS FLOAT : s = JSON_GET_FLOAT(p, "fabric_count")
         IF s > 0 THEN m.stoff = s
     END IF
     IF JSON_HAS(p, "metadata") AND JSON_TYPE(p, "metadata") = "object" THEN m.metadaten = JSON_GET_JSON(p, "metadata")
-    m.quellBild = textOder$(p, "source_image_path", "")
-    m.quellPalette = textOder$(p, "source_palette_name", "")
+    m.quellBild = JSON_GET_STRING_OR(p, "source_image_path", "")
+    m.quellPalette = JSON_GET_STRING_OR(p, "source_palette_name", "")
     IF JSON_TYPE(p, "source_image_crop") = "array" AND JSON_LEN(p, "source_image_crop") = 4 THEN
         DIM k AS INTEGER
         FOR k = 0 TO 3
             m.quellAusschnitt[k] = JSON_GET_FLOAT(p, "source_image_crop." + STR$(k))
         NEXT
     END IF
-    DIM md AS STRING : md = textOder$(p, "mode", "stitch")
+    DIM md AS STRING : md = JSON_GET_STRING_OR(p, "mode", "stitch")
     m.modus = IIF(md = "diamond", "diamond", "stitch")
 
     ' Farben
@@ -121,10 +110,10 @@ FUNCTION musterAusJson(p AS JSON_HANDLE) AS Muster
 END FUNCTION
 
 PRIVATE FUNCTION garnAusJson(p AS JSON_HANDLE, w AS STRING) AS Garn
-    DIM hex AS STRING : hex = textOder$(p, w + ".color", "")
+    DIM hex AS STRING : hex = JSON_GET_STRING_OR(p, w + ".color", "")
     DIM f AS INTEGER : f = farbeAusHex(hex)
     IF f < 0 THEN THROW trf$("Ungültige Hex-Farbe: '{0}'", [hex])
-    RETURN neuesGarn(JSON_GET_STRING(p, w + ".name"), f, textOder$(p, w + ".manufacturer", ""), textOder$(p, w + ".catalog_number", ""))
+    RETURN neuesGarn(JSON_GET_STRING(p, w + ".name"), f, JSON_GET_STRING_OR(p, w + ".manufacturer", ""), JSON_GET_STRING_OR(p, w + ".catalog_number", ""))
 END FUNCTION
 
 FUNCTION farbeintragAusJson(p AS JSON_HANDLE, w AS STRING) AS Farbeintrag
@@ -152,21 +141,21 @@ FUNCTION farbeintragAusJson(p AS JSON_HANDLE, w AS STRING) AS Farbeintrag
     END IF
     DIM f AS Farbeintrag : f = neuerFarbeintrag(g, JSON_GET_STRING(p, w + ".symbol"))
     f.stichzahl = ganzOder(p, w + ".stitch_count", 0)
-    f.auslassen = wahrOder(p, w + ".skip_stitching", FALSE)
+    f.auslassen = JSON_GET_BOOL_OR(p, w + ".skip_stitching", FALSE)
     f.straenge = ganzOder(p, w + ".strands", 2)
-    f.istPerle = wahrOder(p, w + ".is_bead", FALSE)
-    f.istDiamant = wahrOder(p, w + ".is_diamond", FALSE)
-    DIM id AS STRING : id = textOder$(p, w + ".color_id", "")
+    f.istPerle = JSON_GET_BOOL_OR(p, w + ".is_bead", FALSE)
+    f.istDiamant = JSON_GET_BOOL_OR(p, w + ".is_diamond", FALSE)
+    DIM id AS STRING : id = JSON_GET_STRING_OR(p, w + ".color_id", "")
     IF id <> "" THEN f.farbId = id
     RETURN f
 END FUNCTION
 
 ' Eine Liste von Zahlen-Tripeln/-Paaren -- krumme Eintraege werden uebergangen.
 FUNCTION ebeneAusJson(p AS JSON_HANDLE, l AS STRING, b AS INTEGER, h AS INTEGER) AS Ebene
-    DIM e AS Ebene : e = neueEbene(textOder$(p, l + ".name", ""), b, h)
-    e.sichtbar = wahrOder(p, l + ".visible", TRUE)
+    DIM e AS Ebene : e = neueEbene(JSON_GET_STRING_OR(p, l + ".name", ""), b, h)
+    e.sichtbar = JSON_GET_BOOL_OR(p, l + ".visible", TRUE)
     IF JSON_HAS(p, l + ".opacity") AND JSON_TYPE(p, l + ".opacity") = "number" THEN e.deckkraft = JSON_GET_FLOAT(p, l + ".opacity")
-    e.notiz = textOder$(p, l + ".note", "")
+    e.notiz = JSON_GET_STRING_OR(p, l + ".note", "")
     DIM i AS INTEGER, s AS STRING
     IF JSON_TYPE(p, l + ".stitches") = "array" THEN
         FOR i = 0 TO JSON_LEN(p, l + ".stitches") - 1
@@ -197,7 +186,7 @@ FUNCTION ebeneAusJson(p AS JSON_HANDLE, l AS STRING, b AS INTEGER, h AS INTEGER)
         NEXT
     END IF
     ' Gesperrt erst NACH dem Laden -- sonst nimmt setzeStich nichts an
-    e.gesperrt = wahrOder(p, l + ".locked", FALSE)
+    e.gesperrt = JSON_GET_BOOL_OR(p, l + ".locked", FALSE)
     RETURN e
 END FUNCTION
 
@@ -322,7 +311,8 @@ FUNCTION musterNachJson(m AS Muster) AS JSON_HANDLE
 END FUNCTION
 
 ' Speichern: erst in eine Nebendatei, dann umbenennen -- ein Abbruch mitten
-' im Schreiben laesst die alte Datei stehen.
+' im Schreiben laesst die alte Datei stehen. RENAME ersetzt das Ziel in
+' einem Schritt; vorher loeschen hiesse, dass es dazwischen keine gibt.
 SUB pxsSpeichern(m AS Muster, pfad AS STRING)
     DIM d AS JSON_HANDLE : d = JSON_NEW_OBJECT()
     JSON_SET_STRING(d, "format", PXS_FORMAT)
@@ -330,7 +320,11 @@ SUB pxsSpeichern(m AS Muster, pfad AS STRING)
     JSON_SET_STRING(d, "saved_at", ZEIT_FORMAT$(ZEIT_JETZT(), "%Y-%m-%dT%H:%M:%S"))
     JSON_SET_JSON(d, "pattern", musterNachJson(m))
     DIM tmp AS STRING : tmp = pfad + ".tmp"
-    WRITEALL(tmp, JSON_PRETTY(d))
-    IF FILEEXISTS(pfad) THEN DELETEFILE(pfad)
-    RENAME(tmp, pfad)
+    TRY
+        WRITEALL(tmp, JSON_PRETTY(d))
+        RENAME(tmp, pfad)
+    CATCH f
+        IF FILEEXISTS(tmp) THEN DELETEFILE(tmp)
+        THROW f
+    END TRY
 END SUB

@@ -318,6 +318,9 @@ FOR EACH t IN ["kein json", "[1, 2]", "{" + CHR$(34) + "format" + CHR$(34) + ":"
     TRY
         PRINT "angenommen?? "; kern.paletteImportieren(m, v, t, sy)
     CATCH f
+        ' die Meldung des JSON-Lesers selbst haengt an der Laufzeit (Sprache,
+        ' Wortlaut) -- nur der eigene Teil zaehlt
+        IF INSTR(f, "JSON_PARSE:") >= 0 THEN f = LEFT$(f, INSTR(f, "JSON_PARSE:") + 11)
         PRINT "abgewiesen: "; LEFT$(f, 52)
     END TRY
 NEXT
@@ -337,7 +340,7 @@ zurueck: farben 0
 schon da: 9 gelesen | farben 9 | neue schritte 0
 fremdes symbol: 1 | neu Neu 10203 symbol anders TRUE
 leerer eintrag: 1 | Unbekannt 808080
-abgewiesen: Datei konnte nicht gelesen werden: JSON_PARSE: expec
+abgewiesen: Datei konnte nicht gelesen werden: JSON_PARSE:
 abgewiesen: Die Datei ist keine gültige PySticky-Palettendatei.
 abgewiesen: Die Datei ist keine gültige PySticky-Palettendatei.
 abgewiesen: Die Palettendatei enthält keine Farben.

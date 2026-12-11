@@ -57,9 +57,7 @@ FUNCTION imVorlage$(b AS INTEGER, h AS INTEGER, farben AS INTEGER, dither AS STR
 END FUNCTION
 
 FUNCTION imVorlagenDatei$() AS STRING
-    DIM basis AS STRING : basis = GETENV$("APPDATA", "")
-    IF basis = "" THEN basis = PATHJOIN(GETENV$("HOME", TEMPDIR$()), ".config")
-    RETURN PATHJOIN(PATHJOIN(basis, "Glutfaden"), "importvorlagen.json")
+    RETURN kern.einstellungsDatei$("importvorlagen.json")
 END FUNCTION
 
 SUB imVorlagenLaden()
@@ -305,8 +303,7 @@ FUNCTION imRechnen() AS kern.Muster
         gtkAbarbeiten()
         DIM grau AS kern.Pixelbild
         DIM p AS kern.Pixelbild : p = kern.bildVorbereiten(imBild, e, grau)
-        DIM name AS STRING : name = BASENAME(imPfad)
-        IF INSTRREV(name, ".") > 0 THEN name = LEFT$(name, INSTRREV(name, "."))
+        DIM name AS STRING : name = kern.dateiStamm$(imPfad)
         DIM im AS kern.Bildimport : im = kern.importBeginnen(p, grau, e, name, slSymbole)
         DIM t0 AS INTEGER : t0 = MILLIS()
         WHILE im.schritt(4)
@@ -319,6 +316,7 @@ FUNCTION imRechnen() AS kern.Muster
         WEND
         ergebnis = im.ergebnis
         ergebnis.quellBild = REALPATH$(imPfad)
+        kern.fotoAngabenSetzen(ergebnis.metadaten, imPfad)
         gtk_progress_bar_set_fraction(imBalken, 1.0)
         gtk_progress_bar_set_text(imBalken, trf$("{0} × {1}, {2} Farben{3}", [STR$(ergebnis.breite), STR$(ergebnis.hoehe), STR$(ergebnis.farbanzahl()), IIF(LEN(ergebnis.rueckstiche) > 0, trf$(", {0} Rückstiche", [STR$(LEN(ergebnis.rueckstiche))]), "")]))
     CATCH f
@@ -382,13 +380,17 @@ FUNCTION imDialogBauen(pfad AS STRING, vorher AS kern.Importeinstellung) AS BOOL
     imPfad = pfad
     TRY
         IF kern.bildUeberGtk(pfad) THEN
-            ' ueber GTKs Bildlader, als PNG in eine eigene Datei (LOADIMAGE
-            ' merkt sich Pfade -- dieselbe zweimal hiesse das alte Bild)
+            ' ueber GTKs Bildlader, als PNG in eine eigene Datei
             DIM zwischen AS STRING : zwischen = TEMPFILE$("glutfaden", ".png")
             DIM fu AS STRING : fu = bildUmweg$(pfad, zwischen)
             IF fu <> "" THEN THROW fu
             imBild = LOADIMAGE(zwischen)
             DELETEFILE(zwischen)
+        ELSEIF kern.istSvg(pfad) THEN
+            ' erst die eigene Groesse des SVG, dann scharf in der Rastergroesse
+            DIM eigen AS IMAGE : eigen = LOADIMAGE(pfad)
+            DIM r AS ARRAY OF INTEGER : r = kern.svgRaster(IMAGE_WIDTH(eigen), IMAGE_HEIGHT(eigen))
+            imBild = IMAGE_LOAD_SVG(pfad, r[0], r[1])
         ELSE
             imBild = LOADIMAGE(pfad)
         END IF
@@ -398,10 +400,12 @@ FUNCTION imDialogBauen(pfad AS STRING, vorher AS kern.Importeinstellung) AS BOOL
     END TRY
     imBildB = IMAGE_WIDTH(imBild)
     imBildH = IMAGE_HEIGHT(imBild)
-    DIM fehler AS INTEGER
-    imPixbuf = gdk_pixbuf_new_from_file_at_size(pfad, IM_QUELLE_B, IM_QUELLE_H, fehler)
-    IF imPixbuf = 0 THEN
-        statusMeldung(trf$("Bild nicht lesbar: {0}", [gtkFehler$(fehler)]))
+    ' Die Vorschau zeigt das geladene Bild selbst: LOADIMAGE dreht ein Foto
+    ' nach seiner EXIF-Angabe, GTKs Lader nicht -- ein Hochkant-Foto lag in
+    ' der Vorschau quer, und der Ausschnitt traf das falsche Bild.
+    DIM fehler AS STRING : fehler = imVorschauBauen()
+    IF fehler <> "" THEN
+        statusMeldung(trf$("Bild nicht lesbar: {0}", [fehler]))
         RETURN FALSE
     END IF
     imAusschnitt = [0.0, 0.0, 1.0, 1.0]
@@ -606,7 +610,22 @@ FUNCTION bildEndungen() AS ARRAY OF STRING
     RETURN imEndungen
 END FUNCTION
 
-' Ein Bild, das die Laufzeit nicht liest (TIFF, AVIF ...): GTKs Bildlader
+' imPixbuf aus imBild, in die Groesse des Vorschaufelds. "" = gut, sonst
+' der Fehler.
+FUNCTION imVorschauBauen() AS STRING
+    DIM g AS ARRAY OF INTEGER : g = kern.vorschauGroesse(imBildB, imBildH, IM_QUELLE_B, IM_QUELLE_H)
+    DIM datei AS STRING : datei = TEMPFILE$("glutfaden", ".png")
+    DIM klein AS IMAGE : klein = IMAGE_SCALE(imBild, g[0], g[1])
+    IMAGE_SAVE(klein, datei)
+    IMAGE_FREE(klein)
+    DIM fehler AS INTEGER
+    imPixbuf = gdk_pixbuf_new_from_file(datei, fehler)
+    DELETEFILE(datei)
+    IF imPixbuf = 0 THEN RETURN gtkFehler$(fehler)
+    RETURN ""
+END FUNCTION
+
+' Ein Bild, das die Laufzeit nicht liest (AVIF, HEIC ...): GTKs Bildlader
 ' liest es und gibt es als PNG weiter. "" = gelesen nach ziel, sonst der Fehler.
 FUNCTION bildUmweg$(pfad AS STRING, ziel AS STRING) AS STRING
     DIM fehler AS INTEGER
@@ -620,19 +639,7 @@ END FUNCTION
 
 ' Ein Bild waehlen; "" bei Abbrechen.
 FUNCTION bildWaehlen() AS STRING
-    DIM d AS INTEGER : d = gtk_file_chooser_dialog_new(tr$("Bild importieren"), fenster, GTK_DATEI_OEFFNEN, _
-        tr$("Abbrechen"), GTK_ANTWORT_ABBRECHEN, tr$("Weiter"), GTK_ANTWORT_ANNEHMEN, 0)
-    DIM filter AS INTEGER : filter = gtk_file_filter_new()
-    DIM endungen AS ARRAY OF STRING : endungen = bildEndungen()
-    DIM gross AS ARRAY OF STRING : gross = []
-    DIM m AS STRING
-    FOR EACH m IN endungen
-        IF m <> "jpeg" AND m <> "tif" AND m <> "heif" THEN ARRAY_PUSH(gross, UPPER$(m))
-        gtk_file_filter_add_pattern(filter, "*." + m)
-        gtk_file_filter_add_pattern(filter, "*." + UPPER$(m))
-    NEXT
-    gtk_file_filter_set_name(filter, trf$("Bilder ({0})", [JOIN$(gross, ", ")]))
-    gtk_file_chooser_add_filter(d, filter)
+    DIM d AS INTEGER : d = bildWahlDialog()
     DIM pfad AS STRING
     IF gtk_dialog_run(d) = GTK_ANTWORT_ANNEHMEN THEN
         DIM z AS INTEGER : z = gtk_file_chooser_get_filename(d)
@@ -641,6 +648,32 @@ FUNCTION bildWaehlen() AS STRING
     END IF
     gtk_widget_destroy(d)
     RETURN pfad
+END FUNCTION
+
+' Der Dialog dazu, noch nicht gelaufen. Er beginnt im Bilderordner des
+' Benutzers (DIR_KNOWN$, auch wenn der umgeleitet ist, etwa nach OneDrive);
+' bwStartordner ist, was GTK angenommen hat ("" = keiner).
+DIM bwStartordner AS STRING
+FUNCTION bildWahlDialog() AS INTEGER
+    DIM d AS INTEGER : d = gtk_file_chooser_dialog_new(tr$("Bild importieren"), fenster, GTK_DATEI_OEFFNEN, _
+        tr$("Abbrechen"), GTK_ANTWORT_ABBRECHEN, tr$("Weiter"), GTK_ANTWORT_ANNEHMEN, 0)
+    bwStartordner = ""
+    DIM bilder AS STRING : bilder = DIR_KNOWN$("pictures")
+    IF bilder <> "" AND DIREXISTS(bilder) THEN
+        IF gtk_file_chooser_set_current_folder(d, bilder) THEN bwStartordner = bilder
+    END IF
+    DIM filter AS INTEGER : filter = gtk_file_filter_new()
+    DIM endungen AS ARRAY OF STRING : endungen = bildEndungen()
+    DIM gross AS ARRAY OF STRING : gross = []
+    DIM m AS STRING
+    FOR EACH m IN endungen
+        IF m <> "jpeg" AND m <> "tif" AND m <> "heif" AND m <> "svgz" THEN ARRAY_PUSH(gross, UPPER$(m))
+        gtk_file_filter_add_pattern(filter, "*." + m)
+        gtk_file_filter_add_pattern(filter, "*." + UPPER$(m))
+    NEXT
+    gtk_file_filter_set_name(filter, trf$("Bilder ({0})", [JOIN$(gross, ", ")]))
+    gtk_file_chooser_add_filter(d, filter)
+    RETURN d
 END FUNCTION
 
 SUB bildImportieren()
@@ -675,21 +708,16 @@ FUNCTION imEinstellungAusMuster(m AS kern.Muster) AS kern.Importeinstellung
     e.hoehe = m.hoehe
     e.seitenverhaeltnis = FALSE           ' Groesse genau beibehalten
     DIM md AS JSON_HANDLE : md = m.metadaten
-    IF JSON_HAS(md, "max_colors") THEN e.maxFarben = JSON_GET_INT(md, "max_colors") ELSE e.maxFarben = MAX(1, m.farbanzahl())
-    DIM dm AS STRING : dm = ""
-    IF JSON_HAS(md, "dithering_mode") THEN dm = JSON_GET_STRING(md, "dithering_mode")
-    IF dm = "" AND JSON_HAS(md, "dithering") THEN
-        IF JSON_GET_BOOL(md, "dithering") THEN dm = "floyd_steinberg"
-    END IF
+    e.maxFarben = JSON_GET_INT_OR(md, "max_colors", MAX(1, m.farbanzahl()))
+    DIM dm AS STRING : dm = JSON_GET_STRING_OR(md, "dithering_mode", "")
+    IF dm = "" AND JSON_GET_BOOL_OR(md, "dithering", FALSE) THEN dm = "floyd_steinberg"
     e.dithering = imDitherNr(dm)
-    IF JSON_HAS(md, "quantization_method") THEN
-        IF JSON_GET_STRING(md, "quantization_method") = "median_cut" THEN e.farbwahl = kern.WAHL_MEDIAN
-    END IF
-    IF JSON_HAS(md, "auto_backstitches") THEN e.konturen = JSON_GET_BOOL(md, "auto_backstitches")
-    IF JSON_HAS(md, "confetti_min_run_size") THEN e.confetti = JSON_GET_INT(md, "confetti_min_run_size")
-    IF JSON_HAS(md, "brightness") THEN e.helligkeit = JSON_GET_FLOAT(md, "brightness")
-    IF JSON_HAS(md, "contrast") THEN e.kontrast = JSON_GET_FLOAT(md, "contrast")
-    IF JSON_HAS(md, "saturation") THEN e.saettigung = JSON_GET_FLOAT(md, "saturation")
+    IF JSON_GET_STRING_OR(md, "quantization_method", "") = "median_cut" THEN e.farbwahl = kern.WAHL_MEDIAN
+    e.konturen = JSON_GET_BOOL_OR(md, "auto_backstitches", e.konturen)
+    e.confetti = JSON_GET_INT_OR(md, "confetti_min_run_size", e.confetti)
+    e.helligkeit = JSON_GET_FLOAT_OR(md, "brightness", e.helligkeit)
+    e.kontrast = JSON_GET_FLOAT_OR(md, "contrast", e.kontrast)
+    e.saettigung = JSON_GET_FLOAT_OR(md, "saturation", e.saettigung)
     e.ausschnitt = [m.quellAusschnitt[0], m.quellAusschnitt[1], m.quellAusschnitt[2], m.quellAusschnitt[3]]
     DIM pal AS kern.Palette
     FOR EACH pal IN slPaletten
