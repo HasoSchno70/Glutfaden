@@ -303,8 +303,7 @@ FUNCTION imRechnen() AS kern.Muster
         gtkAbarbeiten()
         DIM grau AS kern.Pixelbild
         DIM p AS kern.Pixelbild : p = kern.bildVorbereiten(imBild, e, grau)
-        DIM name AS STRING : name = BASENAME(imPfad)
-        IF INSTRREV(name, ".") > 0 THEN name = LEFT$(name, INSTRREV(name, "."))
+        DIM name AS STRING : name = kern.dateiStamm$(imPfad)
         DIM im AS kern.Bildimport : im = kern.importBeginnen(p, grau, e, name, slSymbole)
         DIM t0 AS INTEGER : t0 = MILLIS()
         WHILE im.schritt(4)

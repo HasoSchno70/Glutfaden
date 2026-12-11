@@ -191,8 +191,7 @@ FUNCTION patLaden(pfad AS STRING, paletten AS ARRAY OF Palette, symbole AS ARRAY
     DIM autor AS STRING : autor = TRIM$(r.text$())
     DIM titel AS STRING : titel = TRIM$(r.text$())
     IF titel = "" THEN
-        titel = BASENAME(pfad)
-        IF INSTRREV(titel, ".") > 0 THEN titel = LEFT$(titel, INSTRREV(titel, "."))
+        titel = dateiStamm$(pfad)
     END IF
     DIM m AS Muster : m = NEW Muster(titel, b, h)
     m.stoff = stoffX

@@ -253,8 +253,7 @@ FUNCTION oxsLaden(pfad AS STRING, paletten AS ARRAY OF Palette, symbole AS ARRAY
         spi = oxsGanz(oxsWert$(info, "stitchesperinch"), 14)
     END IF
     IF titel = "" THEN
-        titel = BASENAME(pfad)
-        IF INSTRREV(titel, ".") > 0 THEN titel = LEFT$(titel, INSTRREV(titel, "."))
+        titel = dateiStamm$(pfad)
     END IF
     IF b < 1 OR h < 1 THEN THROW trf$("OXS: ungueltige Groesse {0}x{1}", [STR$(b), STR$(h)])
     IF b > GROESSTES_MUSTER OR h > GROESSTES_MUSTER THEN THROW trf$("OXS: Muster zu gross: {0}x{1} (hoechstens {2})", [STR$(b), STR$(h), STR$(GROESSTES_MUSTER)])

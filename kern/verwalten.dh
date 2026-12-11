@@ -208,12 +208,7 @@ END FUNCTION
 ' Ordner -- PySticky nimmt dafuer die Objektnummer, hier die farbId-artige
 ' Kennung, die der Aufrufer einmal je Muster vergibt)
 FUNCTION schnappschussSchluessel$(m AS Muster, pfad AS STRING, kennung AS STRING) AS STRING
-    IF pfad <> "" THEN
-        DIM n AS STRING : n = BASENAME(pfad)
-        DIM p AS INTEGER : p = INSTRREV(n, ".")
-        IF p > 0 THEN n = LEFT$(n, p)
-        RETURN n
-    END IF
+    IF pfad <> "" THEN RETURN dateiStamm$(pfad)
     RETURN IIF(m.name <> "", m.name, "_unnamed") + "__" + kennung
 END FUNCTION
 
@@ -838,11 +833,22 @@ FUNCTION bildEndungen(system AS ARRAY OF STRING) AS ARRAY OF STRING
     RETURN aus
 END FUNCTION
 
+' Die Endung des Dateinamens, klein, ohne Punkt ("" = keine). Ein Punkt im
+' Ordnernamen zaehlt nicht.
 FUNCTION endung$(pfad AS STRING) AS STRING
-    DIM e AS STRING : e = LOWER$(pfad)
+    DIM e AS STRING : e = LOWER$(BASENAME(pfad))
     DIM p AS INTEGER : p = INSTRREV(e, ".")
     IF p < 0 THEN RETURN ""
     RETURN MID$(e, p + 1)
+END FUNCTION
+
+' Der Dateiname ohne Ordner und Endung, wie Pythons Path.stem: ein Punkt
+' vorn ist keine Endung (".pxs" bleibt ".pxs").
+FUNCTION dateiStamm$(pfad AS STRING) AS STRING
+    DIM n AS STRING : n = BASENAME(pfad)
+    DIM p AS INTEGER : p = INSTRREV(n, ".")
+    IF p > 0 THEN RETURN LEFT$(n, p)
+    RETURN n
 END FUNCTION
 
 ' Liest die Laufzeit das Bild nicht selbst, geht es ueber GTKs Bildlader
@@ -882,13 +888,10 @@ END FUNCTION
 
 ' Der Formatname zur Endung (PySticky _PatternImportWorker), "" = keins davon
 FUNCTION fremdFormat$(pfad AS STRING) AS STRING
-    DIM e AS STRING : e = LOWER$(pfad)
-    DIM p AS INTEGER : p = INSTRREV(e, ".")
-    IF p < 0 THEN RETURN ""
-    SELECT CASE MID$(e, p)
-        CASE ".xsd" : RETURN tr$("Pattern Maker (XSD)")
-        CASE ".pat" : RETURN tr$("PCStitch (PAT)")
-        CASE ".oxs" : RETURN tr$("Open Cross Stitch (OXS)")
+    SELECT CASE endung$(pfad)
+        CASE "xsd" : RETURN tr$("Pattern Maker (XSD)")
+        CASE "pat" : RETURN tr$("PCStitch (PAT)")
+        CASE "oxs" : RETURN tr$("Open Cross Stitch (OXS)")
     END SELECT
     RETURN ""
 END FUNCTION
@@ -897,15 +900,11 @@ END FUNCTION
 ' Meldung des Lesers. Die Warnungen bleiben, wie der Leser sie schreibt.
 FUNCTION fremdLaden(pfad AS STRING, paletten AS ARRAY OF Palette, symbole AS ARRAY OF STRING) AS MusterImport
     DIM fmt AS STRING : fmt = fremdFormat$(pfad)
-    DIM e AS STRING : e = LOWER$(pfad)
-    IF fmt = "" THEN
-        DIM p AS INTEGER : p = INSTRREV(e, ".")
-        THROW trf$("Unbekanntes Format: {0}", [IIF(p < 0, tr$("(ohne Endung)"), MID$(e, p))])
-    END IF
+    IF fmt = "" THEN THROW trf$("Unbekanntes Format: {0}", [IIF(endung$(pfad) = "", tr$("(ohne Endung)"), "." + endung$(pfad))])
     DIM f AS MusterImport
-    IF RIGHT$(e, 4) = ".oxs" THEN
+    IF endung$(pfad) = "oxs" THEN
         f = oxsLaden(pfad, paletten, symbole)
-    ELSEIF RIGHT$(e, 4) = ".pat" THEN
+    ELSEIF endung$(pfad) = "pat" THEN
         f = patLaden(pfad, paletten, symbole)
     ELSE
         f = xsdLaden(pfad, paletten, symbole)
