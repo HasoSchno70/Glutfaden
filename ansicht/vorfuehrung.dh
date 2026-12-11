@@ -970,7 +970,13 @@ FUNCTION vorfuehrenStufe10(daten AS INTEGER) AS BOOLEAN
             vgFenster = 0
             DIM vorher AS INTEGER : vorher = LEN(vsDateien)
             gtk_list_box_select_row(vsListe, gtk_list_box_get_row_at_index(vsListe, vorher - 1))
+            DIM weg AS STRING : weg = vsDateien[vorher - 1]
             PRINT "loeschen bleibt offen: "; vsAntwort(VS_LOESCHEN, FALSE); " | "; vorher; " -> "; LEN(vsDateien); " | eintraege "; vfListeZahl(vsListe)
+            ' sie liegt im Papierkorb: zurueckholen beweist es, dann endgueltig
+            ' weg -- so bleibt der Papierkorb des Rechners, wie er war
+            DIM zurueck AS BOOLEAN : zurueck = FILE_TRASH_RESTORE(weg)
+            PRINT "  im papierkorb: "; zurueck; " | "; LEFT$(meldung, 21)
+            IF zurueck THEN DELETEFILE(weg)
             gtk_list_box_select_row(vsListe, gtk_list_box_get_row_at_index(vsListe, 0))
             DIM pfadVorher AS STRING : pfadVorher = musterPfad
             PRINT "wiederherstellen schliesst: "; NOT vsAntwort(VS_WIEDER, FALSE)

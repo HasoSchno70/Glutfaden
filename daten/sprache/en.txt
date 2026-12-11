@@ -908,7 +908,9 @@ Aktuelles Muster durch diese Version ersetzen?{0}{1}Nicht gesicherte Änderungen
 Version geladen: {0}	Version loaded: {0}
 Nicht geladen: {0}	Not loaded: {0}
 Version löschen	Delete Version
-Diese Version dauerhaft löschen?{0}{1}{2}	Delete this version permanently?{0}{1}{2}
+Diese Version in den Papierkorb legen?{0}{1}{2}	Move this version to the recycle bin?{0}{1}{2}
+Hier gibt es keinen Papierkorb. Diese Version dauerhaft löschen?{0}{1}{2}	There is no recycle bin here. Delete this version permanently?{0}{1}{2}
+Version im Papierkorb: {0}	Version moved to the recycle bin: {0}
 Vergleich fehlgeschlagen	Comparison Failed
 Die Version konnte nicht geladen werden:{0}{1}	The version could not be loaded:{0}{1}
 <b>Vergleich:</b> <span foreground='#33cc88'>+{0} hinzugefügt</span> · <span foreground='#dd4444'>-{1} entfernt</span> · <span foreground='#ddbbaa'>~{2} geändert</span> · {3} unverändert	<b>Comparison:</b> <span foreground='#33cc88'>+{0} added</span> · <span foreground='#dd4444'>-{1} removed</span> · <span foreground='#ddbbaa'>~{2} changed</span> · {3} unchanged

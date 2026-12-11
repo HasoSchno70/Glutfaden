@@ -709,12 +709,23 @@ FUNCTION vsAntwort(a AS INTEGER, fragen AS BOOLEAN) AS BOOLEAN
             END TRY
             RETURN FALSE
         CASE VS_LOESCHEN
+            ' In den Papierkorb, von dort holt man sie zurueck. Ein Laufwerk
+            ' ohne Papierkorb (Stick, Netz): endgueltig, nach eigener Frage.
             IF fragen THEN
-                IF NOT pdFrage(vsDialog, tr$("Version löschen"), trf$("Diese Version dauerhaft löschen?{0}{1}{2}", [CHR$(10), CHR$(10), BASENAME(d)])) THEN RETURN TRUE
+                IF NOT pdFrage(vsDialog, tr$("Version löschen"), trf$("Diese Version in den Papierkorb legen?{0}{1}{2}", [CHR$(10), CHR$(10), BASENAME(d)])) THEN RETURN TRUE
             END IF
             TRY
-                DELETEFILE(d)
+                FILE_TRASH(d)
+                statusMeldung(trf$("Version im Papierkorb: {0}", [BASENAME(d)]))
             CATCH e
+                DIM endgueltig AS BOOLEAN : endgueltig = TRUE
+                IF fragen THEN endgueltig = pdFrage(vsDialog, tr$("Version löschen"), trf$("Hier gibt es keinen Papierkorb. Diese Version dauerhaft löschen?{0}{1}{2}", [CHR$(10), CHR$(10), BASENAME(d)]))
+                IF endgueltig THEN
+                    TRY
+                        DELETEFILE(d)
+                    CATCH e2
+                    END TRY
+                END IF
             END TRY
             vsFuellen()
             RETURN TRUE
