@@ -921,6 +921,24 @@ warnung Unbekannter Ornament-Typ: stern
 --- erwartet
 gleich (21 Zeilen)
 
+=== oxs mit metadaten falschen typs
+' Eine von Hand bearbeitete .pxs mit Autor und Copyright als Zahl: der Export
+' nimmt fuer sie "" (JSON_GET_STRING_OR), statt mit "kein String" abzubrechen.
+IMPORT "helfer.dh"
+DIM m AS kern.Muster : m = kern.pxsLaden(ARG$(0) + "/daten/muster/demo_kreuzstich.pxs")
+JSON_SET_INT(m.metadaten, "author", 5)
+JSON_SET_BOOL(m.metadaten, "copyright", TRUE)
+DIM t AS STRING : t = kern.oxsText$(m)
+PRINT "author: "; INSTR(t, "<author value=" + CHR$(34) + CHR$(34)) >= 0
+PRINT "copyright: "; INSTR(t, "<copyright value=" + CHR$(34) + CHR$(34)) >= 0
+--- argumente
+{sammlung}/../../..
+--- datei helfer.dh
+IMPORT "{sammlung}/../../../kern/kern.dh" AS kern
+--- erwartet
+author: TRUE
+copyright: TRUE
+
 === oxs rundweg ueber glutfaden
 IMPORT "helfer.dh"
 DIM pal AS ARRAY OF kern.Palette : pal = kern.palettenLaden(ARG$(0) + "/daten/paletten")

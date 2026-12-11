@@ -371,23 +371,17 @@ SUB leistenStandSetzen(stand AS STRING)
         DIM s AS INTEGER
         FOR s = 0 TO JSON_LEN(j, "schwebend") - 1
             DIM e AS JSON_HANDLE : e = JSON_GET_JSON(j, "schwebend." + STR$(s))
-            DIM nb AS INTEGER : nb = lsSchwebend(lsZahl(e, "x", 80), lsZahl(e, "y", 80), MAX(160, lsZahl(e, "w", 320)), MAX(120, lsZahl(e, "h", 420)))
+            DIM nb AS INTEGER : nb = lsSchwebend(JSON_GET_INT_OR(e, "x", 80), JSON_GET_INT_OR(e, "y", 80), MAX(160, JSON_GET_INT_OR(e, "w", 320)), MAX(120, JSON_GET_INT_OR(e, "h", 420)))
             lsBuchSetzen(nb, e)
         NEXT
     END IF
-    IF JSON_HAS(j, "teilung_links") THEN gtk_paned_set_position(lsTeilLinks, lsZahl(j, "teilung_links", 200))
-    IF JSON_HAS(j, "teilung_rechts") THEN gtk_paned_set_position(lsTeilRechts, lsZahl(j, "teilung_rechts", 200))
-    IF JSON_HAS(j, "teilung_unten") THEN gtk_paned_set_position(lsTeilUnten, lsZahl(j, "teilung_unten", 400))
+    IF JSON_HAS(j, "teilung_links") THEN gtk_paned_set_position(lsTeilLinks, JSON_GET_INT_OR(j, "teilung_links", 200))
+    IF JSON_HAS(j, "teilung_rechts") THEN gtk_paned_set_position(lsTeilRechts, JSON_GET_INT_OR(j, "teilung_rechts", 200))
+    IF JSON_HAS(j, "teilung_unten") THEN gtk_paned_set_position(lsTeilUnten, JSON_GET_INT_OR(j, "teilung_unten", 400))
     lsSichtbarkeit()
     ' Ein schwebendes Fenster, das nichts Bekanntes aufnahm, gleich wieder weg.
     DIM leer AS BOOLEAN : leer = lsLeereFensterWeg(0)
 END SUB
-
-FUNCTION lsZahl(j AS JSON_HANDLE, k AS STRING, vorgabe AS INTEGER) AS INTEGER
-    IF NOT JSON_HAS(j, k) THEN RETURN vorgabe
-    IF JSON_TYPE(j, k) <> "number" THEN RETURN vorgabe
-    RETURN JSON_GET_INT(j, k)
-END FUNCTION
 
 SUB lsBuchSetzen(nb AS INTEGER, e AS JSON_HANDLE)
     IF NOT JSON_HAS(e, "leisten") THEN RETURN

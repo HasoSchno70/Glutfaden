@@ -690,13 +690,8 @@ FUNCTION eigeneVorlagen(pfad AS STRING) AS ARRAY OF Vorlage
         IF JSON_HAS(j, w + ".fabric_count") THEN
             IF jsonGanz(j, w + ".fabric_count", vs) THEN v.stoff = vs
         END IF
-        IF JSON_HAS(j, w + ".description") THEN
-            IF JSON_TYPE(j, w + ".description") = "string" THEN v.beschreibung = JSON_GET_STRING(j, w + ".description")
-        END IF
-        v.kategorie = "Eigene"
-        IF JSON_HAS(j, w + ".category") THEN
-            IF JSON_TYPE(j, w + ".category") = "string" THEN v.kategorie = JSON_GET_STRING(j, w + ".category")
-        END IF
+        v.beschreibung = JSON_GET_STRING_OR(j, w + ".description", v.beschreibung)
+        v.kategorie = JSON_GET_STRING_OR(j, w + ".category", "Eigene")
         v.zeichen = "⭐"
         ARRAY_PUSH(l, v)
     NEXT

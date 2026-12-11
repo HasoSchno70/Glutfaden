@@ -57,9 +57,7 @@ FUNCTION imVorlage$(b AS INTEGER, h AS INTEGER, farben AS INTEGER, dither AS STR
 END FUNCTION
 
 FUNCTION imVorlagenDatei$() AS STRING
-    DIM basis AS STRING : basis = GETENV$("APPDATA", "")
-    IF basis = "" THEN basis = PATHJOIN(GETENV$("HOME", TEMPDIR$()), ".config")
-    RETURN PATHJOIN(PATHJOIN(basis, "Glutfaden"), "importvorlagen.json")
+    RETURN kern.einstellungsDatei$("importvorlagen.json")
 END FUNCTION
 
 SUB imVorlagenLaden()
@@ -675,21 +673,16 @@ FUNCTION imEinstellungAusMuster(m AS kern.Muster) AS kern.Importeinstellung
     e.hoehe = m.hoehe
     e.seitenverhaeltnis = FALSE           ' Groesse genau beibehalten
     DIM md AS JSON_HANDLE : md = m.metadaten
-    IF JSON_HAS(md, "max_colors") THEN e.maxFarben = JSON_GET_INT(md, "max_colors") ELSE e.maxFarben = MAX(1, m.farbanzahl())
-    DIM dm AS STRING : dm = ""
-    IF JSON_HAS(md, "dithering_mode") THEN dm = JSON_GET_STRING(md, "dithering_mode")
-    IF dm = "" AND JSON_HAS(md, "dithering") THEN
-        IF JSON_GET_BOOL(md, "dithering") THEN dm = "floyd_steinberg"
-    END IF
+    e.maxFarben = JSON_GET_INT_OR(md, "max_colors", MAX(1, m.farbanzahl()))
+    DIM dm AS STRING : dm = JSON_GET_STRING_OR(md, "dithering_mode", "")
+    IF dm = "" AND JSON_GET_BOOL_OR(md, "dithering", FALSE) THEN dm = "floyd_steinberg"
     e.dithering = imDitherNr(dm)
-    IF JSON_HAS(md, "quantization_method") THEN
-        IF JSON_GET_STRING(md, "quantization_method") = "median_cut" THEN e.farbwahl = kern.WAHL_MEDIAN
-    END IF
-    IF JSON_HAS(md, "auto_backstitches") THEN e.konturen = JSON_GET_BOOL(md, "auto_backstitches")
-    IF JSON_HAS(md, "confetti_min_run_size") THEN e.confetti = JSON_GET_INT(md, "confetti_min_run_size")
-    IF JSON_HAS(md, "brightness") THEN e.helligkeit = JSON_GET_FLOAT(md, "brightness")
-    IF JSON_HAS(md, "contrast") THEN e.kontrast = JSON_GET_FLOAT(md, "contrast")
-    IF JSON_HAS(md, "saturation") THEN e.saettigung = JSON_GET_FLOAT(md, "saturation")
+    IF JSON_GET_STRING_OR(md, "quantization_method", "") = "median_cut" THEN e.farbwahl = kern.WAHL_MEDIAN
+    e.konturen = JSON_GET_BOOL_OR(md, "auto_backstitches", e.konturen)
+    e.confetti = JSON_GET_INT_OR(md, "confetti_min_run_size", e.confetti)
+    e.helligkeit = JSON_GET_FLOAT_OR(md, "brightness", e.helligkeit)
+    e.kontrast = JSON_GET_FLOAT_OR(md, "contrast", e.kontrast)
+    e.saettigung = JSON_GET_FLOAT_OR(md, "saturation", e.saettigung)
     e.ausschnitt = [m.quellAusschnitt[0], m.quellAusschnitt[1], m.quellAusschnitt[2], m.quellAusschnitt[3]]
     DIM pal AS kern.Palette
     FOR EACH pal IN slPaletten

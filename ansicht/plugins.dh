@@ -229,12 +229,6 @@ FUNCTION pgText$(j AS JSON_HANDLE, k AS STRING) AS STRING
     RETURN ""
 END FUNCTION
 
-FUNCTION pgZahl(j AS JSON_HANDLE, k AS STRING, vorgabe AS INTEGER) AS INTEGER
-    IF NOT JSON_HAS(j, k) THEN RETURN vorgabe
-    IF JSON_TYPE(j, k) <> "number" THEN RETURN vorgabe
-    RETURN JSON_GET_INT(j, k)
-END FUNCTION
-
 SUB pgNachricht(k AS INTEGER, zeile AS STRING)
     DIM j AS JSON_HANDLE
     TRY
@@ -290,14 +284,14 @@ SUB pgLeisteBauen(k AS INTEGER, j AS JSON_HANDLE)
     END IF
     DIM form AS JSON_HANDLE : form = JSON_GET_JSON(j, "form")
     DIM fest AS INTEGER : fest = gtk_fixed_new()
-    gtk_widget_set_size_request(fest, pgZahl(form, "w", 240), pgZahl(form, "h", 200))
+    gtk_widget_set_size_request(fest, JSON_GET_INT_OR(form, "w", 240), JSON_GET_INT_OR(form, "h", 200))
     DIM n AS INTEGER : n = 0
     IF JSON_HAS(form, "widgets") THEN n = JSON_LEN(form, "widgets")
     DIM i AS INTEGER
     FOR i = 0 TO n - 1
         DIM wj AS JSON_HANDLE : wj = JSON_GET_JSON(form, "widgets." + STR$(i))
         DIM g AS INTEGER : g = pgWidgetBauen(li, i, wj)
-        IF g <> 0 THEN gtk_fixed_put(fest, g, pgZahl(wj, "x", 0), pgZahl(wj, "y", 0))
+        IF g <> 0 THEN gtk_fixed_put(fest, g, JSON_GET_INT_OR(wj, "x", 0), JSON_GET_INT_OR(wj, "y", 0))
     NEXT
     DIM bereich AS STRING : bereich = pgText$(j, "bereich")
     DIM ort AS STRING : ort = IIF(ARRAY_INDEXOF(lsOrte, bereich) >= 0, bereich, "rechts")
@@ -315,8 +309,8 @@ END SUB
 FUNCTION pgWidgetBauen(li AS INTEGER, nr AS INTEGER, wj AS JSON_HANDLE) AS INTEGER
     DIM art AS STRING : art = LOWER$(pgText$(wj, "kind"))
     DIM text AS STRING : text = pgText$(wj, "text")
-    DIM b AS INTEGER : b = pgZahl(wj, "w", 0)
-    DIM h AS INTEGER : h = pgZahl(wj, "h", 0)
+    DIM b AS INTEGER : b = JSON_GET_INT_OR(wj, "w", 0)
+    DIM h AS INTEGER : h = JSON_GET_INT_OR(wj, "h", 0)
     DIM g AS INTEGER : g = 0
     DIM nutz AS INTEGER : nutz = 0              ' das Widget, das bedient wird
     DIM flach AS INTEGER : flach = LEN(pgWLeiste)
@@ -439,7 +433,7 @@ END FUNCTION
 FUNCTION pgWidget(k AS INTEGER, j AS JSON_HANDLE) AS INTEGER
     DIM li AS INTEGER : li = ARRAY_INDEXOF(pgLeisteName, "plugin." + pgNamen[k] + "." + pgText$(j, "leiste"))
     IF li < 0 THEN RETURN -1
-    DIM nr AS INTEGER : nr = pgZahl(j, "widget", -1)
+    DIM nr AS INTEGER : nr = JSON_GET_INT_OR(j, "widget", -1)
     DIM w AS INTEGER
     FOR w = 0 TO LEN(pgWLeiste) - 1
         IF pgWLeiste[w] = li AND pgWNr[w] = nr THEN RETURN w
@@ -503,7 +497,7 @@ END SUB
 SUB pgAntwort(k AS INTEGER, j AS JSON_HANDLE)
     DIM a AS JSON_HANDLE : a = JSON_PARSE("{}")
     JSON_SET_STRING(a, "art", "antwort")
-    JSON_SET_INT(a, "nr", pgZahl(j, "nr", 0))
+    JSON_SET_INT(a, "nr", JSON_GET_INT_OR(j, "nr", 0))
     DIM wert AS STRING : wert = ""
     ' auch bei einem Fehler eine Antwort -- sonst wartete das Plugin zwei Sekunden
     TRY

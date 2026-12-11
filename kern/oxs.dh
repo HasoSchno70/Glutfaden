@@ -56,9 +56,8 @@ FUNCTION oxsText$(m AS Muster) AS STRING
     ARRAY_PUSH(z, oxsElement$("    ", "FormatVersion", ["value"], ["1.0"]))
     ARRAY_PUSH(z, "  </format>")
     ARRAY_PUSH(z, "  <chart_info>")
-    DIM autor AS STRING, recht AS STRING
-    IF JSON_HAS(m.metadaten, "author") THEN autor = JSON_GET_STRING(m.metadaten, "author")
-    IF JSON_HAS(m.metadaten, "copyright") THEN recht = JSON_GET_STRING(m.metadaten, "copyright")
+    DIM autor AS STRING : autor = JSON_GET_STRING_OR(m.metadaten, "author", "")
+    DIM recht AS STRING : recht = JSON_GET_STRING_OR(m.metadaten, "copyright", "")
     ARRAY_PUSH(z, oxsElement$("    ", "title", ["value"], [m.name]))
     ARRAY_PUSH(z, oxsElement$("    ", "author", ["value"], [autor]))
     ARRAY_PUSH(z, oxsElement$("    ", "copyright", ["value"], [recht]))
