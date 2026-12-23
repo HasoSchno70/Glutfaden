@@ -1023,6 +1023,8 @@ FOR a = 0 TO ARGC() - 1
         probe = "farben"
     ELSEIF ARG$(a) = "--probe-sprache" THEN
         probe = "sprache"
+    ELSEIF ARG$(a) = "--probe-bilder" THEN
+        probe = "bilder"
     ELSEIF ARG$(a) = "--foto" AND a < ARGC() - 1 THEN
         fotoZiel = ARGPATH$(a + 1)
         a = a + 1
@@ -1062,6 +1064,7 @@ werkzeugWaehlen(IIF(einst.werkzeugMerken, einst.letztesWerkzeug, einst.startWerk
 pluginsStarten()
 
 IMPORT "ansicht/vorfuehrung.dh"
+IMPORT "ansicht/bilder.dh"
 ' Die Fotoproben vor Stufe 16 zaehlen Farben im Bereich der Zeichenflaeche --
 ' die Farbleiste darunter zeigt dieselben Farben und zaehlte mit
 IF probe <> "" THEN lwOhneMaus = TRUE
@@ -1096,6 +1099,7 @@ IF probe = "stufe23" THEN g_timeout_add(300, vorfuehrenStufe23, 0)
 IF probe = "stufe26" THEN g_timeout_add(300, vorfuehrenStufe26, 0)
 IF probe = "sprache" THEN g_timeout_add(300, vorfuehrenSprache, 0)
 IF probe = "farben" THEN g_timeout_add(300, vorfuehrenFarben, 0)
+IF probe = "bilder" THEN g_timeout_add(600, vorfuehrenBilder, 0)
 ' Alle fuenf Minuten ein Schnappschuss, wenn etwas ungesichert ist
 DIM takt AS INTEGER : takt = g_timeout_add(300000, vwTakt, 0)
 
